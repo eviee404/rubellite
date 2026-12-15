@@ -93,12 +93,12 @@ const T = {
   read_thread_briefs: { d: 'Read the short brief of every thread (chat) in a project. Cheap context before opening full threads.', p: { project: 's' }, async run({ project }) {
     return scoped(await loadAll()).filter(n => n.fm.kind === 'thread' && key(n.project) === key(project)).map(n => ({ title: n.title, type: n.fm.type, brief: n.fm.brief }));
   } },
-  create_note: { d: 'Create a note. Give project to file it inside a project (it gets a Project: [[...]] link).', p: { title: 's', body: 's', project: 's?' }, async run({ title, body, project }) {
+  create_note: { d: 'Create a note. Give project to file it inside a project (it gets a Project: [[...]] link). Set kind to "research" for research findings: they go in the project\'s Research folder and should end with a ## Sources list of links.', p: { title: 's', body: 's', project: 's?', kind: 's?' }, async run({ title, body, project, kind }) {
     if (session) { await sessionAlive(); await sessionWrite({ op: 'create', title, body }); session.notes.push({ title, body }); return 'Created (encrypted project).'; }
     const all = await loadAll(); if (all.some(n => key(n.title) === key(title))) throw new Error('A note with that title exists; use append_to_note.');
     let dir = path.join(ROOT, 'Notes'), b = String(body);
-    if (project) { const hub = all.find(n => key(n.project) === key(project) && n.fm.kind === 'project'); if (!hub) throw new Error('No project called ' + project); dir = path.dirname(path.join(ROOT, hub.rel)); if (!linksOf(b).some(t => key(t) === key(hub.title))) b = `Project: [[${hub.title}]]\n\n` + b; }
-    const f = inside(path.join(dir, fname(title) + '.md')); await fs.mkdir(path.dirname(f), { recursive: true }); await fs.writeFile(f, yml({ title }) + b, { flag: 'wx' });
+    if (project) { const hub = all.find(n => key(n.project) === key(project) && n.fm.kind === 'project'); if (!hub) throw new Error('No project called ' + project); dir = path.dirname(path.join(ROOT, hub.rel)); if (kind === 'research') dir = path.join(dir, 'Research'); if (!linksOf(b).some(t => key(t) === key(hub.title))) b = `Project: [[${hub.title}]]\n\n` + b; }
+    const f = inside(path.join(dir, fname(title) + '.md')); await fs.mkdir(path.dirname(f), { recursive: true }); await fs.writeFile(f, yml(kind === 'research' && project ? { title, kind: 'research' } : { title }) + b, { flag: 'wx' });
     return 'Created ' + path.relative(ROOT, f);
   } },
   append_to_note: { d: 'Append Markdown to the end of an existing note.', p: { title: 's', text: 's' }, async run({ title, text }) {
@@ -110,13 +110,13 @@ const T = {
     if (session) throw new Error('Threads for encrypted projects are added in the Rubellite app.');
     const hub = (await loadAll()).find(n => key(n.project) === key(project) && n.fm.kind === 'project'); if (!hub) throw new Error('No project called ' + project);
     const f = inside(path.join(path.dirname(path.join(ROOT, hub.rel)), 'Threads', fname(title) + '.md')); await fs.mkdir(path.dirname(f), { recursive: true });
-    await fs.writeFile(f, yml({ title, kind: 'thread', type: TYPES.includes(type) ? type : 'Research', brief: String(brief || '').slice(0, 400), chat: /^https:\/\//.test(chat || '') ? chat : '' }) + `Project: [[${hub.title}]]\n\n- ${new Date().toISOString().slice(0, 10)}: thread started\n`, { flag: 'wx' });
+    await fs.writeFile(f, yml({ title, kind: 'thread', type: TYPES.includes(type) ? type : 'Research', brief: String(brief || '').slice(0, 2000), chat: /^https:\/\//.test(chat || '') ? chat : '' }) + `Project: [[${hub.title}]]\n\n- ${new Date().toISOString().slice(0, 10)}: thread started\n`, { flag: 'wx' });
     return 'Thread created: ' + path.relative(ROOT, f);
   } },
-  update_thread: { d: "Refresh a thread's brief and/or append a dated log line.", p: { title: 's', brief: 's?', log: 's?' }, async run({ title, brief, log }) {
+  update_thread: { d: "Refresh a thread's living brief (state, decisions, key facts, open questions; max ~2000 chars) and/or append a dated log line. Update the brief as the chat grows.", p: { title: 's', brief: 's?', log: 's?' }, async run({ title, brief, log }) {
     if (session) throw new Error('Threads for encrypted projects are updated in the Rubellite app.');
     const n = (await loadAll()).find(x => key(x.title) === key(title) && x.fm.kind === 'thread'); if (!n) throw new Error('No thread titled ' + title);
-    const fm = { ...n.fm }; if (brief != null) fm.brief = String(brief).slice(0, 400);
+    const fm = { ...n.fm }; if (brief != null) fm.brief = String(brief).slice(0, 2000);
     await fs.writeFile(inside(path.join(ROOT, n.rel)), yml(fm) + n.body.replace(/\s*$/, '') + (log ? `\n- ${new Date().toISOString().slice(0, 10)}: ${log}` : '') + '\n'); return 'Updated ' + n.rel;
   } },
   suggest_log_entry: { d: 'Suggest a project-log entry (stack, language, file, source, origin). The user approves it in Rubellite.', p: { project: 's', cat: 's', label: 's', detail: 's?', ref: 's?', lang: 's?' }, async run(a) {
