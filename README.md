@@ -50,7 +50,9 @@ Something not working? See [Troubleshooting](#troubleshooting).
 |---|---|
 | **Notes** | Markdown editor, `[[wikilinks]]` with autocomplete, backlinks, unlinked mentions, `#tags`. Renaming a note updates every link to it |
 | **Projects** | Any note becomes a project, sorted into fields (Research, Websites, Writing, Astrology and more; editable) |
-| **Threads** | Each chat linked to a project becomes a thread (Research, Coding, Design, Writing), shown as a timeline or a board |
+| **Threads** | Each chat linked to a project becomes a thread (Research, Coding, Design, Writing) with a living brief the other chats read to stay consistent |
+| **Research** | Each project has a Research section with findings and a Sources list of every link used |
+| **Checks** | Flags broken links, stale to-dos and log mismatches; a Claude deep check finds contradictions between notes |
 | **Project log** | Stack, languages, files, sources and origins. Claude suggests entries; you approve them |
 | **Code scan** | Point a project at a GitHub repo or Mac folder: lines per language, plus a readability review by Claude |
 | **Encrypted projects** | Each with its own password and recovery code, encrypted on your device with AES-256. While locked, they vanish completely |
