@@ -245,26 +245,37 @@ claude-header{display:flex;align-items:center;gap:10px;height:56px;padding:0 14p
 #v-graph{background:radial-gradient(ellipse at 50% 45%,#12151a 0%,var(--bg) 70%)}
 #gs{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #gs line{stroke:#3a4048;stroke-width:1.2}
-#gs .gn circle{fill:#9aa1aa;stroke:var(--bg);stroke-width:1.5;cursor:pointer}
+#gs .gn circle{stroke:var(--bg);stroke-width:1.5;cursor:pointer}
+#gs .gn.t-note circle{fill:#9aa1aa}#gs .gn.t-thread circle{fill:#e0a13a}#gs .gn.t-research circle{fill:#4fc3f7}#gs .gn.t-project circle{fill:var(--red);stroke:#ffffff30;stroke-width:3}
 #gs .gn.un circle{fill:var(--bg);stroke:#4a5058;stroke-dasharray:2 2}
-#gs .gn.cur circle{fill:var(--red)}
-#gs .gn.pj circle{stroke:var(--red);stroke-width:2.5}
-#gs .gn text{fill:#aeb4bc;font:12px var(--f);paint-order:stroke;stroke:var(--bg);stroke-width:3px;pointer-events:none}
-#gs.zf .gn:not(.big):not(.cur) text{display:none}
-#gs.hv line{stroke:#1b1e23}#gs.hv .gn{opacity:.25}#gs.hv .gn.lit{opacity:1}#gs.hv line.lit{stroke:var(--red);stroke-width:1.5}
-#gs.hv .gn.lit text{display:block;fill:#fff}
+#gs .gn.cur circle{stroke:#fff;stroke-width:2.5}
+#gs .gn text{fill:#aeb4bc;font-family:var(--f);paint-order:stroke;stroke:var(--bg);stroke-width:3px;pointer-events:none}
+#gs .gn.t-project text{fill:#fff;font-weight:700}
+#gs .glb{fill:#ffffff1f;font:800 22px var(--h);font-stretch:78%;letter-spacing:.02em;pointer-events:none;text-transform:uppercase}
+#gs .gn{transition:opacity .15s}#gs line{transition:stroke .15s}
+#gs.hv line{stroke:#1b1e23}#gs.hv .gn{opacity:.18}#gs.hv .gn.lit{opacity:1}#gs.hv line.lit{stroke:#ff2b3a;stroke-width:1.6}#gs.hv .gn.lit text{fill:#fff}#gs.hv .glb{opacity:.35}
+#gtip{position:absolute;z-index:5;max-width:280px;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:9px 11px;pointer-events:none;box-shadow:0 8px 24px #0008}
+#gtip b,#gcard b{display:block;color:#fff;font-weight:600;font-size:14px}#gtip small,#gcard small{display:block;color:var(--dim);font-size:12px;margin:2px 0 5px}#gtip p,#gcard p{margin:0;color:var(--mut);font-size:13px;line-height:1.45}
+#gcard{position:absolute;right:16px;top:16px;width:300px;max-width:calc(100% - 32px);z-index:4;background:var(--p1);border:1px solid var(--ln);border-left:3px solid var(--red);border-radius:8px;padding:12px 14px}
+#gcard .row{display:flex;gap:6px;margin-top:10px}#gcard .btn{height:32px;font-size:13px;padding:0 10px}
+.gz{position:absolute;right:16px;bottom:14px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.gzb{display:flex;gap:4px}.gzb .btn{min-width:36px;height:34px;padding:0 10px;font-size:15px}
+#glg{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;font-size:12px;color:var(--mut);pointer-events:none}#glg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .gt{position:absolute;left:16px;top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .gt h2{font:900 34px/1 var(--h);font-stretch:62%;margin:0 8px 0 0}
 .chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);background:var(--p1);border:1px solid var(--ln);border-radius:6px;height:34px;padding:0 10px}
 .chk input{accent-color:var(--red)}
-.gst{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mut);font-size:13px;pointer-events:none}
+.gst{position:absolute;left:16px;right:220px;bottom:14px;display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mut);font-size:13px;pointer-events:none}
 .gst b{display:block;font:800 26px/1 var(--h);font-stretch:70%;color:#fff}
 .gst .k{color:var(--red)}
 </style>
 <section class="view" id="v-graph">
   <svg id="gs"><g id="gg"></g></svg>
-  <div class="gt"><h2>Graph</h2><select id="g-sc" class="btn" aria-label="Graph scope"></select><label class="chk"><input type="checkbox" id="g-orph" checked>Orphans</label><label class="chk"><input type="checkbox" id="g-un" checked>Unwritten links</label><button class="btn" id="g-fit">Re-center</button></div>
+  <div class="gt"><h2>Graph</h2><select id="g-sc" class="btn" aria-label="Graph scope"></select><label class="chk"><input type="checkbox" id="g-th" checked>Threads</label><label class="chk"><input type="checkbox" id="g-rs" checked>Research</label><label class="chk"><input type="checkbox" id="g-orph" checked>Orphans</label><label class="chk"><input type="checkbox" id="g-un" checked>Unwritten links</label></div>
   <div class="gst" id="gst"></div>
+  <div id="gtip" hidden></div>
+  <div id="gcard" hidden></div>
+  <div class="gz"><div id="glg"></div><div class="gzb"><button class="btn" id="g-in" aria-label="Zoom in" title="Zoom in (+)">+</button><button class="btn" id="g-out" aria-label="Zoom out" title="Zoom out (−)">−</button><button class="btn" id="g-fit" title="Fit everything on screen (0)">Fit</button></div></div>
 </section>
 
 <style>
@@ -542,7 +553,7 @@ function refresh(col){
   renderSide();
   if(S.view==='note'&&(col==='notes'||col==='threads'||col==='log'))syncEditor();
   if(S.view==='search'&&col!=='canvases')runSearch();
-  if(S.view==='graph'&&col==='notes'){buildGraph();drawGraph();G.alpha=Math.max(G.alpha,.25);loop()}
+  if(S.view==='graph'&&(col==='notes'||col==='threads')&&!gd){buildGraph();drawGraph();G.alpha=Math.max(G.alpha,.25);if(!G.touched)G.autofit=1;loop();gCard()}
   if(S.view==='canvas'){if(col==='canvases'&&!C.drag&&!document.activeElement?.classList.contains('cd-t'))openCanvas(true);else if(col==='notes')refreshNoteCards()}
   renderRight();
 }
@@ -651,72 +662,120 @@ function scopeSet(){
   for(const t of S.threads.values())if(t.project===h.id&&tVis(t))set.add(t.id);
   return set;
 }
+const GC={project:['Project','var(--red)'],note:['Note','#9aa1aa'],thread:['Thread','#e0a13a'],research:['Research','#4fc3f7']};
+function gType(n){return S.threads.has(n.id)?'thread':n.kind==='project'?'project':n.kind==='research'?'research':'note'}
+function gHub(n){const t=S.threads.get(n.id);if(t)return t.project;if(n.kind==='project')return n.id;const h=hubFor(n);return h?h.id:''}
+function gSum(n){const t=S.threads.get(n.id);if(t&&t.brief.trim())return t.brief.slice(0,200);
+  return(n.body.replace(/^Project:\s*\[\[[^\]]*\]\]\s*/,'').replace(/```[\s\S]*?```/g,'').split('\n').map(l=>l.replace(/^\s*[-*]\s(\[.\]\s)?|^#+\s*|[*_`>]|\[\[|\]\]/g,'').trim()).filter(Boolean).join(' · ')||'Empty note').slice(0,200)}
 function buildGraph(){
-  const nodes=[],idx=new Map(),links=[],showU=$('#g-un').checked,sc=scopeSet(),pool=sc?vn().filter(n=>sc.has(n.id)):vn();
+  const nodes=[],idx=new Map(),links=[],showU=$('#g-un').checked,sc=scopeSet(),thr=$('#g-th').checked,res=$('#g-rs').checked;
+  const pool=(sc?vn().filter(n=>sc.has(n.id)):vn()).filter(n=>{const t=gType(n);return(thr||t!=='thread')&&(res||t!=='research')});
   const ps=sorted().filter(n=>n.kind==='project');
   $('#g-sc').innerHTML='<option value="">Whole vault</option>'+ps.map(n=>`<option value="${esc(n.id)}"${n.id===G.scope?' selected':''}>${esc(n.title)}</option>`).join('');
-  for(const n of pool){const o={id:n.id,label:n.title||'Untitled',real:1,deg:0,pj:n.kind==='project'};nodes.push(o);if(!idx.has(key(n.title)))idx.set(key(n.title),o)}
+  for(const n of pool){const type=gType(n),hub=gHub(n),h=hub&&S.notes.get(hub),full=n.title||'Untitled';let label=h&&hub!==n.id?full.replace(h.title+' · ',''):full;if(label.length>28)label=label.slice(0,27)+'…';
+    const o={id:n.id,label,full,real:1,deg:0,type,hub:type==='project'?n.id:hub,sum:gSum(n)};nodes.push(o);if(!idx.has(key(n.title)))idx.set(key(n.title),o)}
   for(const n of pool){const a=idx.get(key(n.title)),seen=new Set();
     for(const t of linksOf(n.body)){const k=key(t);if(seen.has(k))continue;seen.add(k);let b=idx.get(k);
-      if(!b){if(!showU||(sc&&byTitle(t)))continue;b={id:'u:'+k,label:t,real:0,deg:0};nodes.push(b);idx.set(k,b)}
+      if(!b){if(!showU||byTitle(t))continue;b={id:'u:'+k,label:t.length>28?t.slice(0,27)+'…':t,full:t,real:0,deg:0,type:'note',hub:a.hub,sum:'Not written yet. Click twice to create it.'};nodes.push(b);idx.set(k,b)}
       if(b===a)continue;links.push({s:a,t:b});a.deg++;b.deg++}}
   G.W=gs.clientWidth||800;G.H=gs.clientHeight||600;
   G.nodes=$('#g-orph').checked?nodes:nodes.filter(o=>o.deg||o.id===S.cur);
-  for(const o of G.nodes){const p=G.pos.get(o.id);if(p){o.x=p.x;o.y=p.y}else{const a=Math.random()*6.283,r=40+Math.random()*Math.min(G.W,G.H)*.35;o.x=G.W/2+Math.cos(a)*r;o.y=G.H/2+Math.sin(a)*r}o.vx=o.vy=0}
+  // one area per project
+  G.anc=new Map();const hubs=[...new Set(G.nodes.map(o=>o.hub).filter(Boolean))],loose=G.nodes.some(o=>!o.hub),cx=G.W/2,cy=G.H/2;
+  if(!sc&&hubs.length){const R=Math.min(G.W,G.H)*(hubs.length>1?.36:.2)+hubs.length*14;hubs.forEach((h,i)=>{const an=-Math.PI/2+i*2*Math.PI/hubs.length+(loose?0:.3);G.anc.set(h,{x:cx+Math.cos(an)*R*(loose||hubs.length>1?1:0),y:cy+Math.sin(an)*R*.8*(loose||hubs.length>1?1:0),title:S.notes.get(h)?.title||''})})}
+  for(const o of G.nodes){const p=G.pos.get(o.id),A=G.anc.get(o.hub)||{x:cx,y:cy};if(p){o.x=p.x;o.y=p.y}else{const a=Math.random()*6.283,r=20+Math.random()*60;o.x=A.x+Math.cos(a)*r;o.y=A.y+Math.sin(a)*r}o.vx=o.vy=0;
+    o.r=o.real?(o.type==='project'?13+Math.sqrt(o.deg)*2.2:4+Math.sqrt(o.deg)*2.4):4}
   G.links=links.filter(l=>G.nodes.includes(l.s)&&G.nodes.includes(l.t));
   const st=(v,l,c)=>`<div><b class="${c||''}">${v}</b>${l}</div>`;
   if(sc){const h=S.notes.get(G.scope);$('#gst').innerHTML=st(pool.length,'notes in '+esc(h.title))+st(G.links.length,'links')+st(tOf(h.id).length,'threads')+st(pool.reduce((a,n)=>a+wc(n.body),0).toLocaleString(),'words')}
   else{const all=vn(),bytes=JSON.stringify(all.map(plainN)).length+JSON.stringify([...S.threads.values()].filter(tVis).map(plainT)).length+JSON.stringify([...S.canvases.values()].map(plainC)).length;
     $('#gst').innerHTML=st(all.length,'notes')+st(all.filter(n=>n.kind==='project').length,'projects')+st([...S.threads.values()].filter(tVis).length,'threads')+st(G.links.length,'links')+st(all.reduce((a,n)=>a+wc(n.body),0).toLocaleString(),'words')+st(bytes<1e6?Math.max(1,Math.round(bytes/1024))+' KB':(bytes/1e6).toFixed(1)+' MB','of 100 MB storage','k')}
+  const ty=new Set(G.nodes.filter(o=>o.real).map(o=>o.type));
+  $('#glg').innerHTML=Object.entries(GC).filter(([k])=>ty.has(k)).map(([,v])=>`<span><i style="background:${v[1]}"></i>${v[0]}</span>`).join('')+(G.nodes.some(o=>!o.real)?'<span><i style="border:1px dashed #6a717b"></i>Unwritten</span>':'');
+  if(G.focus&&!G.nodes.some(o=>o.id===G.focus))G.focus=null;
 }
 function drawGraph(){
-  gg.innerHTML='';
+  gg.innerHTML='';G.lk=0;
+  G.glb=[];for(const[h,A]of G.anc){const t=document.createElementNS(NS,'text');t.setAttribute('class','glb');t.setAttribute('text-anchor','middle');t.textContent=A.title.length>30?A.title.slice(0,29)+'…':A.title;gg.appendChild(t);G.glb.push({h,el:t})}
   for(const l of G.links){l.el=document.createElementNS(NS,'line');gg.appendChild(l.el)}
-  for(const o of G.nodes){
-    const g=document.createElementNS(NS,'g');g.setAttribute('class','gn'+(o.real?'':' un')+(o.id===S.cur?' cur':'')+(o.deg>=3?' big':'')+(o.pj?' pj big':''));g.dataset.id=o.id;
-    const c=document.createElementNS(NS,'circle');o.r=4+Math.sqrt(o.deg)*2.6;c.setAttribute('r',o.r);
-    const t=document.createElementNS(NS,'text');t.textContent=o.label;t.setAttribute('text-anchor','middle');t.setAttribute('dy',o.r+14);
-    g.append(c,t);gg.appendChild(g);o.el=g;
+  for(const o of [...G.nodes].sort((a,b)=>(a.type==='project')-(b.type==='project'))){
+    const g=document.createElementNS(NS,'g');g.setAttribute('class','gn t-'+o.type+(o.real?'':' un')+(o.id===S.cur?' cur':''));g.dataset.id=o.id;
+    const c=document.createElementNS(NS,'circle');c.setAttribute('r',o.r);
+    const t=document.createElementNS(NS,'text');t.textContent=o.label;t.setAttribute('text-anchor','middle');
+    g.append(c,t);gg.appendChild(g);o.el=g;o.tx=t;
   }
-  paint();
+  setLit(G.focus);paint();
 }
 function tick(){
-  const N=G.nodes,a=G.alpha;
-  for(let i=0;i<N.length;i++){const p=N[i];for(let j=i+1;j<N.length;j++){const q=N[j];let dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;if(d2>160000)continue;if(d2<1){dx=Math.random()-.5;dy=Math.random()-.5;d2=1}const d=Math.sqrt(d2),f=1600/d2*a,fx=dx/d*f,fy=dy/d*f;p.vx+=fx;p.vy+=fy;q.vx-=fx;q.vy-=fy}}
-  for(const l of G.links){const dx=l.t.x-l.s.x,dy=l.t.y-l.s.y,d=Math.sqrt(dx*dx+dy*dy)||1,f=(d-90)*.05*a,fx=dx/d*f,fy=dy/d*f;l.s.vx+=fx;l.s.vy+=fy;l.t.vx-=fx;l.t.vy-=fy}
-  const cx=G.W/2,cy=G.H/2;
-  for(const p of N){if(p.fx!=null){p.x=p.fx;p.y=p.fy;p.vx=p.vy=0}else{p.vx+=(cx-p.x)*.012*a;p.vy+=(cy-p.y)*.012*a;p.vx*=.6;p.vy*=.6;p.x+=p.vx;p.y+=p.vy}G.pos.set(p.id,{x:p.x,y:p.y})}
+  const N=G.nodes,a=G.alpha,cx=G.W/2,cy=G.H/2;
+  for(let i=0;i<N.length;i++){const p=N[i];for(let j=i+1;j<N.length;j++){const q=N[j];let dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;if(d2>160000)continue;if(d2<1){dx=Math.random()-.5;dy=Math.random()-.5;d2=1}
+    const d=Math.sqrt(d2),same=p.hub&&p.hub===q.hub,f=(same?2600:3600)/d2*a,fx=dx/d*f,fy=dy/d*f;p.vx+=fx;p.vy+=fy;q.vx-=fx;q.vy-=fy}}
+  for(const l of G.links){const dx=l.t.x-l.s.x,dy=l.t.y-l.s.y,d=Math.sqrt(dx*dx+dy*dy)||1,same=l.s.hub&&l.s.hub===l.t.hub,f=(d-(same?80:130))*(same?.05:.015)*a,fx=dx/d*f,fy=dy/d*f;l.s.vx+=fx;l.s.vy+=fy;l.t.vx-=fx;l.t.vy-=fy}
+  for(const p of N){if(p.fx!=null){p.x=p.fx;p.y=p.fy;p.vx=p.vy=0}else{const A=G.anc.get(p.hub),gx=A?A.x:cx,gy=A?A.y:cy,k=A?(p.type==='project'?.05:.02):.012;p.vx+=(gx-p.x)*k*a;p.vy+=(gy-p.y)*k*a;p.vx*=.6;p.vy*=.6;p.x+=p.vx;p.y+=p.vy}G.pos.set(p.id,{x:p.x,y:p.y})}
   G.alpha*=.985;
 }
+function labels(){
+  const k=G.k,lit=G.lit,placed=[],min=k>=1.6?0:k>=1.15?1:k>=.8?3:6;
+  const dots=G.nodes.map(o=>({id:o.id,x:o.x*k+G.tx-o.r*k,y:o.y*k+G.ty-o.r*k,w:o.r*2*k,h:o.r*2*k})),hit=(r,x,y,w,h)=>x<r.x+r.w&&x+w>r.x&&y<r.y+r.h&&y+h>r.y;
+  const C=G.nodes.map(o=>({o,pr:(lit?.has(o.id)?1e6:0)+(o.type==='project'?1e5:0)+(o.id===S.cur?5e4:0)+o.deg*100+(o.real?1:0)})).sort((a,b)=>b.pr-a.pr);
+  const me=G.focus||hover.id;
+  for(const{o}of C){const must=o.id===me||(o.type==='project'&&!(lit&&!lit.has(o.id)))||o.id===S.cur;let show=must||(lit?lit.has(o.id):o.deg>=min);
+    if(show){const w=o.label.length*6.4+6,h=15,x=o.x*k+G.tx-w/2,y=o.y*k+G.ty+o.r*k+4;
+      if(!must&&(placed.some(r=>hit(r,x,y,w,h))||dots.some(r=>r.id!==o.id&&hit(r,x,y,w,h))))show=false;
+      if(show)placed.push({x,y,w,h})}
+    o.tx.style.display=show?'':'none'}
+}
 function paint(){
-  gg.setAttribute('transform',`translate(${G.tx},${G.ty}) scale(${G.k})`);gs.classList.toggle('zf',G.k<.9);
+  gg.setAttribute('transform',`translate(${G.tx},${G.ty}) scale(${G.k})`);
+  if(G.lk!==G.k){G.lk=G.k;const fs=12/G.k;for(const o of G.nodes){o.tx.setAttribute('font-size',fs);o.tx.setAttribute('dy',o.r+fs*1.15)}for(const g of G.glb||[])g.el.setAttribute('font-size',22/Math.max(G.k,.5))}
   for(const l of G.links){l.el.setAttribute('x1',l.s.x);l.el.setAttribute('y1',l.s.y);l.el.setAttribute('x2',l.t.x);l.el.setAttribute('y2',l.t.y)}
   for(const o of G.nodes)o.el.setAttribute('transform',`translate(${o.x},${o.y})`);
+  for(const g of G.glb||[]){const M=G.nodes.filter(o=>o.hub===g.h);if(M.length<2){g.el.style.display='none';continue}g.el.style.display='';let x=0,y=1e9;for(const o of M){x+=o.x;y=Math.min(y,o.y-o.r)}g.el.setAttribute('x',x/M.length);g.el.setAttribute('y',y-16/G.k)}
+  labels();
 }
-function loop(){cancelAnimationFrame(G.raf);if(RM){for(let i=0;i<300&&G.alpha>.02;i++)tick();paint();return}const step=()=>{tick();paint();if(G.alpha>.02&&S.view==='graph')G.raf=requestAnimationFrame(step)};G.raf=requestAnimationFrame(step)}
-function openGraph(){requestAnimationFrame(()=>{G.k=1;G.tx=G.ty=0;buildGraph();drawGraph();G.alpha=1;loop()})}
+function gFit(){const N=G.nodes;if(!N.length)return;let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const o of N){a=Math.min(a,o.x-o.r);b=Math.min(b,o.y-o.r-(G.anc.has(o.hub)?30:0));c=Math.max(c,o.x+o.r);d=Math.max(d,o.y+o.r+18)}
+  const top=($('.gt')?.offsetHeight||50)+26,bot=90,k=Math.min(2,Math.max(.2,Math.min((G.W-200)/(c-a||1),(G.H-top-bot)/(d-b||1))));G.k=k;G.tx=G.W/2-(a+c)/2*k;G.ty=top+(G.H-top-bot)/2-(b+d)/2*k;paint()}
+function gZoom(f){G.touched=1;const fo=G.focus&&G.nodes.find(n=>n.id===G.focus);if(fo){G.tx=G.W/2-fo.x*G.k;G.ty=G.H/2-fo.y*G.k}const mx=G.W/2,my=G.H/2,k=Math.min(4,Math.max(.15,G.k*f));G.tx=mx-(mx-G.tx)*k/G.k;G.ty=my-(my-G.ty)*k/G.k;G.k=k;paint()}
+function loop(){cancelAnimationFrame(G.raf);const done=()=>{if(G.autofit){G.autofit=0;gFit()}};if(RM){for(let i=0;i<300&&G.alpha>.02;i++)tick();paint();done();return}const step=()=>{tick();paint();if(G.alpha>.02&&S.view==='graph')G.raf=requestAnimationFrame(step);else done()};G.raf=requestAnimationFrame(step)}
+function openGraph(){requestAnimationFrame(()=>{G.touched=0;G.k=1;G.tx=G.ty=0;G.autofit=1;buildGraph();drawGraph();G.alpha=1;loop();gCard()})}
 const wc=b=>(String(b).match(/[\p{L}\p{N}]+/gu)||[]).length;
 $('#g-sc').onchange=e=>go(e.target.value?'graph-'+e.target.value:'graph');
-$('#g-orph').onchange=$('#g-un').onchange=()=>{buildGraph();drawGraph();G.alpha=.6;loop()};
-$('#g-fit').onclick=()=>{G.k=1;G.tx=G.ty=0;G.alpha=.8;loop()};
+$('#g-orph').onchange=$('#g-un').onchange=$('#g-th').onchange=$('#g-rs').onchange=()=>{buildGraph();drawGraph();G.alpha=.6;G.autofit=1;loop();gCard()};
+$('#g-fit').onclick=gFit;$('#g-in').onclick=()=>gZoom(1.3);$('#g-out').onclick=()=>gZoom(1/1.3);
+document.addEventListener('keydown',e=>{if(S.view!=='graph'||e.target.closest('input,textarea,select'))return;
+  if(e.key==='+'||e.key==='=')gZoom(1.3);else if(e.key==='-')gZoom(1/1.3);else if(e.key==='0')gFit();else if(e.key==='Escape'&&G.focus){G.focus=null;setLit(null);gCard()}});
+const gMeta=o=>{const h=o.hub&&o.hub!==o.id&&S.notes.get(o.hub);return(o.real?GC[o.type][0]:'Unwritten')+(h?' · '+h.title:'')+' · '+o.deg+' link'+(o.deg===1?'':'s')};
+function gCard(){const el=$('#gcard'),o=G.focus&&G.nodes.find(n=>n.id===G.focus);if(!o){el.hidden=true;return}el.hidden=false;el.style.top=(($('.gt')?.offsetHeight||40)+28)+'px';
+  el.innerHTML=`<b>${esc(o.full)}</b><small>${esc(gMeta(o))}</small><p>${esc(o.sum)}</p><div class="row"><button class="btn pr" id="gc-open">${o.real?'Open note':'Create note'}</button><button class="btn" id="gc-x">Clear focus</button></div>`;
+  $('#gc-open').onclick=()=>{if(o.real)go('n-'+o.id);else openTitle(o.full)};$('#gc-x').onclick=()=>{G.focus=null;setLit(null);gCard()}}
 let gd=null;
 gs.addEventListener('pointerdown',e=>{
-  const g=e.target.closest('.gn'),o=g&&G.nodes.find(n=>n.id===g.dataset.id);
+  const g=e.target.closest('.gn'),o=g&&G.nodes.find(n=>n.id===g.dataset.id);$('#gtip').hidden=true;
   gd={o,sx:e.clientX,sy:e.clientY,tx:G.tx,ty:G.ty,mv:0};gs.setPointerCapture(e.pointerId);
   if(o){o.fx=o.x;o.fy=o.y}
 });
 gs.addEventListener('pointermove',e=>{
-  if(!gd){const g=e.target.closest('.gn');hover(g?g.dataset.id:null);return}
+  if(!gd){const g=e.target.closest('.gn');hover(g?g.dataset.id:null,e);return}
   const dx=e.clientX-gd.sx,dy=e.clientY-gd.sy;if(Math.abs(dx)+Math.abs(dy)>3)gd.mv=1;
   if(gd.o){const r=gs.getBoundingClientRect();gd.o.fx=(e.clientX-r.left-G.tx)/G.k;gd.o.fy=(e.clientY-r.top-G.ty)/G.k;G.alpha=Math.max(G.alpha,.3);loop()}
-  else{G.tx=gd.tx+dx;G.ty=gd.ty+dy;paint()}
+  else{G.tx=gd.tx+dx;G.ty=gd.ty+dy;G.touched=1;paint()}
 });
-gs.addEventListener('pointerup',()=>{if(!gd)return;const{o,mv}=gd;gd=null;if(o){o.fx=o.fy=null;if(!mv){if(o.real)go('n-'+o.id);else openTitle(o.label)}}});
-function hover(id){
-  if(hover.id===id)return;hover.id=id;gs.classList.toggle('hv',!!id);
-  const lit=new Set(id?[id]:[]);
-  for(const l of G.links){const on=id&&(l.s.id===id||l.t.id===id);l.el.classList.toggle('lit',!!on);if(on){lit.add(l.s.id);lit.add(l.t.id)}}
-  for(const o of G.nodes)o.el.classList.toggle('lit',lit.has(o.id));
+gs.addEventListener('pointerleave',()=>{if(!gd)hover(null)});
+gs.addEventListener('pointerup',()=>{if(!gd)return;const{o,mv}=gd;gd=null;
+  if(o){o.fx=o.fy=null;if(!mv){if(G.focus===o.id){if(o.real)go('n-'+o.id);else openTitle(o.full)}else{G.focus=o.id;setLit(o.id);gCard();$('#gtip').hidden=true}}}
+  else if(!mv&&G.focus){G.focus=null;setLit(null);gCard()}});
+gs.addEventListener('dblclick',e=>{const g=e.target.closest('.gn'),o=g&&G.nodes.find(n=>n.id===g.dataset.id);if(o){if(o.real)go('n-'+o.id);else openTitle(o.full)}});
+function setLit(id){
+  gs.classList.toggle('hv',!!id);const lit=id?new Set([id]):null;
+  for(const l of G.links){const on=!!id&&(l.s.id===id||l.t.id===id);l.el.classList.toggle('lit',on);if(on){lit.add(l.s.id);lit.add(l.t.id)}}
+  for(const o of G.nodes)o.el.classList.toggle('lit',!!lit&&lit.has(o.id));
+  G.lit=lit;labels();
+}
+function hover(id,e){
+  const tip=$('#gtip');
+  if(!id){tip.hidden=true}else if(e){const o=G.nodes.find(n=>n.id===id);if(o){tip.innerHTML=`<b>${esc(o.full)}</b><small>${esc(gMeta(o))}</small><p>${esc(o.sum)}</p>`;tip.hidden=false;
+    const r=$('#v-graph').getBoundingClientRect();let x=e.clientX-r.left+14,y=e.clientY-r.top+14;if(x+290>r.width)x=e.clientX-r.left-294;if(y+140>r.height)y=e.clientY-r.top-140;tip.style.left=x+'px';tip.style.top=y+'px'}}
+  if(G.focus)return;if(hover.id===id)return;hover.id=id;setLit(id);
 }
 function wheelZoom(e,st,apply,el){
   e.preventDefault();const r=el.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
@@ -724,7 +783,7 @@ function wheelZoom(e,st,apply,el){
   else{st.tx-=e.deltaX;st.ty-=e.deltaY}
   apply();
 }
-gs.addEventListener('wheel',e=>wheelZoom(e,G,paint,gs),{passive:false});
+gs.addEventListener('wheel',e=>{G.touched=1;wheelZoom(e,G,paint,gs)},{passive:false});
 
 /* ---------- canvas ---------- */
 const cw=$('#cw'),ci=$('#ci'),cc=$('#cc'),eg=$('#eg'),tmp=$('#tmp');
