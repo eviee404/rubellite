@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rubellite</title>
-<meta name="claude:search" content="Rubellite, a dark personal notes app in the style of Obsidian: Markdown notes joined by [[wikilinks]], with backlinks, unlinked mentions, projects sorted into fields, projects hidden behind their own passwords, chat threads per project in a timeline or board, a graph per project plus a whole-vault graph with size stats, and full-text search with highlighted matches, images, charts and diagrams in notes, a per-project log of stack, languages, files, sources and origins, code readability scans and a Markdown mirror to iCloud Drive, a force-directed graph view and infinite canvases of cards and arrows. Claude can search, read and write the notes from inside the app or from chat. Also called a second brain, knowledge base, zettelkasten or wiki.">
+<meta name="claude:search" content="Rubellite, a dark personal notes app in the style of Obsidian: Markdown notes joined by [[wikilinks]], with backlinks, unlinked mentions, projects sorted into fields, projects encrypted with their own passwords, chat threads per project in a timeline or board, a graph per project plus a whole-vault graph with size stats, and full-text search with highlighted matches, images, charts and diagrams in notes, a per-project log of stack, languages, files, sources and origins, code readability scans and a Markdown mirror to iCloud Drive, a force-directed graph view and infinite canvases of cards and arrows. Claude can search, read and write the notes from inside the app or from chat. Also called a second brain, knowledge base, zettelkasten or wiki.">
 <!--
   Rubellite data schema (db capability), for Claude writing notes from chat:
   notes/<id>     { title: string, body: string (Markdown, [[Title]] links, #tags), created: ms, updated: ms,
                    kind?: "project"|"note", field?: string (e.g. "Websites"), hidden?: boolean }
-  settings/fields { list: string[] }   settings/lock-<projectId> { salt, hash, iter }: PBKDF2-SHA256 of that hidden project's own password.
+  settings/fields { list: string[] }   settings/lock-<projectId> { v:2, iter, salt, wp, rsalt, wr }: the project's random AES-256-GCM data key, wrapped by a key derived (PBKDF2-SHA256) from its password (wp) and from its recovery code (wr).
+  Encrypted docs (any collection) look like { enc:{iv,ct}, lock:<projectId>, created, updated }: everything else is inside the ciphertext.
   threads/<id> { project: hub note id, type: "Research"|"Coding"|"Design"|"Writing", title, brief (short summary), chat (https URL of the Claude chat), created, updated }
     A thread's full log lives in notes/<same id>, whose body links [[Project title]].
   log/<id> { project: hub id, cat: "stack"|"language"|"file"|"source"|"origin", label, detail, ref (link or path), lang, status: "suggested"|"approved", by, created }
@@ -46,7 +47,7 @@ button{cursor:pointer;background:none;border:0}
 <style>
 claude-header{display:flex;align-items:center;gap:10px;height:56px;padding:0 14px;border-bottom:1px solid var(--ln);background:var(--bg);position:relative;z-index:5}
 .wm{font:900 30px/1 var(--h);font-stretch:62%;letter-spacing:-.01em;display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);padding-right:6px}
-.wm i{width:11px;height:22px;background:var(--red);display:block}
+.wm svg{display:block;width:auto}
 #qw{flex:1;max-width:520px;position:relative}
 #q{width:100%;height:38px;border:1px solid var(--ln);background:var(--p1);border-radius:6px;padding:0 12px 0 36px;font-size:16px}
 #q::placeholder{color:var(--dim)}
@@ -65,7 +66,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:56px;padding:0 14p
 </style>
 <claude-header id="top">
   <button class="btn" id="mb" aria-label="Menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
-  <a class="wm" href="#" id="home"><i></i>rubellite</a>
+  <a class="wm" href="#" id="home" aria-label="Rubellite"><svg height="25" viewBox="-2 0 427 100" aria-hidden="true"><rect x="0" y="8" width="14" height="84" fill="#ff2b3a"/><path d="M24 8H52A22 22 0 0 1 52 52H24V38H51A8 8 0 0 0 51 22H24Z" fill="#eceef1"/><polygon points="24,38 43,38 76,92 57,92" fill="#eceef1"/><path d="M91 36V70A15 15 0 0 0 121 70" stroke="#eceef1" stroke-width="14" fill="none"/><rect x="114" y="36" width="14" height="56" fill="#eceef1"/><polygon points="136,22 150,8 150,92 136,92" fill="#eceef1"/><path d="M143 43H159A21 21 0 0 1 159 85H143" stroke="#eceef1" stroke-width="14" fill="none"/><path d="M202 64H244A21 21 0 1 0 237.8 78.8" stroke="#eceef1" stroke-width="14" fill="none"/><polygon points="259,22 273,8 273,92 259,92" fill="#eceef1"/><polygon points="281,22 295,8 295,92 281,92" fill="#eceef1"/><rect x="303" y="36" width="14" height="56" fill="#eceef1"/><polygon points="310,8 318,17 310,26 302,17" fill="#ff2b3a"/><polygon points="335,30 349,16 349,92 335,92" fill="#eceef1"/><rect x="325" y="36" width="34" height="14" fill="#eceef1"/><path d="M374 64H416A21 21 0 1 0 409.8 78.8" stroke="#eceef1" stroke-width="14" fill="none"/></svg></a>
   <div id="qw"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><input id="q" placeholder="Search or create  ⌘K" autocomplete="off" spellcheck="false"><div id="qr"></div></div>
   <div class="sp"></div>
   <div id="st"><i></i><span>Connecting</span></div>
@@ -208,7 +209,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:56px;padding:0 14p
       <div class="seg"><button id="m-e" class="on">Edit</button><button id="m-r">Read</button></div>
       <button class="btn" id="dn" title="Delete note">Delete</button>
     </div>
-    <div id="nbar"><button class="btn" id="pj" title="Track this note as a project">Make project</button><select id="fd" aria-label="Field" hidden></select><button class="btn" id="hd" title="Hide behind your password">Hide</button><button class="btn" id="pg" hidden>Project graph</button></div>
+    <div id="nbar"><button class="btn" id="pj" title="Track this note as a project">Make project</button><select id="fd" aria-label="Field" hidden></select><button class="btn" id="hd" title="Encrypt with its own password">Encrypt</button><button class="btn" id="pg" hidden>Project graph</button></div>
     <div id="tbar" hidden><select id="tty" aria-label="Thread type"></select><a id="tch" target="_blank" rel="noopener" hidden>Open chat ↗</a><button class="btn" id="tup">Project</button></div>
     <div id="tv" hidden></div>
     <div id="pl" hidden></div>
@@ -296,7 +297,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:56px;padding:0 14p
     <h1>Search the vault</h1>
     <input id="sq" placeholder="Words, &quot;exact phrase&quot;, -exclude" autocomplete="off" spellcheck="false">
     <div class="sf"><select id="s-sc" aria-label="Where"></select><select id="s-k" aria-label="What"><option value="">Everything</option><option value="note">Notes</option><option value="project">Projects</option><option value="thread">Threads</option></select><label class="chk"><input type="checkbox" id="s-w">Whole words</label><label class="chk"><input type="checkbox" id="s-c">Match case</label></div>
-    <div class="sh2">Accents don't matter: <code>stastie</code> finds <code>šťastie</code>. All words must appear. Hidden projects are searched only while unlocked.</div>
+    <div class="sh2">Accents don't matter: <code>stastie</code> finds <code>šťastie</code>. All words must appear. Encrypted projects are searched only while unlocked.</div>
     <div id="sn"></div><div id="sres"></div>
   </div>
 </section>
@@ -361,7 +362,7 @@ const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const key=t=>String(t||'').trim().toLowerCase();
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const S={notes:new Map(),canvases:new Map(),cur:null,cv:null,view:'empty',loaded:false,mode:'edit',open:new Set(),locks:new Map(),fields:null,threads:new Map(),log:new Map(),tview:'timeline',ptab:'stack',got:{}};
+const S={notes:new Map(),canvases:new Map(),cur:null,cv:null,view:'empty',loaded:false,mode:'edit',open:new Set(),locks:new Map(),keys:new Map(),raw:{notes:new Map(),threads:new Map(),log:new Map()},fields:null,threads:new Map(),log:new Map(),tview:'timeline',ptab:'stack',got:{}};
 const TYPES=['Research','Coding','Design','Writing'];
 try{S.tview=localStorage.getItem('vault.tview')||'timeline'}catch(e){}
 const FIELDS=['Research','Websites','Writing','Astrology','Apps & platforms','Startups & competitions','Games','Marketing','Community'];
@@ -436,8 +437,11 @@ async function flush(col,id){
   if(!db)return;const k=col+id;
   if(writing[k]){queued[k]=1;return}
   const src=MAP(col).get(id);if(!src)return;
+  const lk=lockOf(col,src);
+  if(src._lock&&!lk&&!src._unseal)return; // never quietly write a locked project's data as plain text
   writing[k]=1;setSt('','Saving');
-  try{await db.doc(col+'/'+id).set(PLAIN[col](src));delete src._local;setSt('ok','Saved')}
+  try{const body=PLAIN[col](src);await db.doc(col+'/'+id).set(lk?{enc:await sealJ(S.keys.get(lk),body),lock:lk,created:src.created||0,updated:src.updated||0}:body);
+    if(lk)src._lock=lk;else{delete src._lock;delete src._unseal}delete src._local;setSt('ok','Saved')}
   catch(e){setSt('bad','Not saved');toast('Save failed: '+(e?.message||e))}
   writing[k]=0;if(queued[k]){queued[k]=0;flush(col,id)}
 }
@@ -448,13 +452,18 @@ async function remove(col,id){
 }
 function docId(d){return d.id??d.ref?.id??String(d.path||'').split('/').pop()}
 function applySnap(col,snap){LK=null;
-  const M=MAP(col),seen=new Set();
+  const M=MAP(col),seen=new Set(),RAW=S.raw[col],pend=[];if(RAW)RAW.clear();
   for(const d of snap.docs||[]){
-    const id=docId(d);if(!id)continue;seen.add(id);
+    const id=docId(d);if(!id)continue;const data=d.data()||{};
+    if(data.enc&&RAW){RAW.set(id,data);
+      if(S.keys.has(data.lock)){seen.add(id);if(!busy(col,id))pend.push(unseal(col,id,data))}
+      else if(M.has(id)&&!busy(col,id))M.delete(id);
+      continue}
+    seen.add(id);
     if(busy(col,id))continue;
-    const v=NORM[col](id,d.data()||{});
-    M.set(id,v);
+    M.set(id,NORM[col](id,data));
   }
+  if(pend.length)Promise.all(pend).then(()=>{LK=null;refresh(col)});
   if(!snap.metadata?.fromCache)for(const id of[...M.keys()])if(!seen.has(id)&&!busy(col,id)&&!M.get(id)._local)M.delete(id);
   if(!snap.metadata?.fromCache)S.got[col]=1;mirrorSoon();
   if(col==='notes'){S.loaded=true;setSt('ok','Saved')}
@@ -481,7 +490,7 @@ function renderSide(){
   const fl=[...new Set([...fields(),...pj.map(n=>n.field||'Unsorted')])];
   $('#ps').innerHTML=pj.length?fl.map(f=>{const g=pj.filter(n=>(n.field||'Unsorted')===f);return g.length?`<div class="fg">${esc(f)}<b>${g.length}</b></div>`+g.map(item).join(''):''}).join(''):'<div class="none">No projects yet</div>';
   $('#ns').innerHTML=ns.length?ns.map(item).join(''):`<div class="none">${S.loaded?'No notes yet':'Loading…'}</div>`;
-  const op=[...S.open].filter(id=>S.notes.get(id)?.hidden).length;
+  const op=S.keys.size;
   $('#lk').innerHTML=`<button class="btn" id="lk-u">${LOCK}Unlock</button>`+(op?`<button class="btn hid" id="lk-l">Lock all (${op})</button>`:'');
   const cs=[...S.canvases.values()].sort((a,b)=>b.updated-a.updated);
   $('#cs').innerHTML=cs.length?cs.map(c=>`<button class="li${S.view==='canvas'&&S.cv===c.id?' on':''}" data-c="${esc(c.id)}">${esc(c.name)}</button>`).join(''):'<div class="none">No canvases</div>';
@@ -718,7 +727,7 @@ function drawEdges(){
 }
 function markSel(){cc.querySelectorAll('.cd').forEach(el=>el.classList.toggle('sel',el.dataset.id===C.sel));drawEdges()}
 function world(e){const r=cw.getBoundingClientRect();return{x:(e.clientX-r.left-C.tx)/C.k,y:(e.clientY-r.top-C.ty)/C.k}}
-function touchC(){const c=cvs();if(!c)return;c.updated=Date.now();save('canvases',c.id,400)}
+function touchC(cc){const c=cc&&cc.nodes?cc:cvs();if(!c)return;c.updated=Date.now();save('canvases',c.id,400)}
 function addCard(type,x,y,extra={}){
   const c=cvs();if(!c)return;const n={id:uid('k'),type,x:Math.round(x),y:Math.round(y),width:type==='note'?320:260,height:type==='note'?240:140,...extra};
   c.nodes.push(n);C.sel=n.id;cc.insertAdjacentHTML('beforeend',cardHTML(n));markSel();touchC();
@@ -837,7 +846,7 @@ function bar(){
   $('#pj').textContent=p?'Project':'Make project';$('#pj').classList.toggle('on',p);
   fd.hidden=!p;$('#pg').hidden=!p;
   if(p){const fl=[...new Set([...fields(),n.field||'Unsorted'])];fd.innerHTML=fl.map(f=>`<option${f===(n.field||'Unsorted')?' selected':''}>${esc(f)}</option>`).join('')+'<option value="__edit">Edit fields…</option>'}
-  $('#hd').hidden=!p;$('#hd').textContent=n.hidden?'Hidden':'Hide';$('#hd').classList.toggle('hid',!!n.hidden);
+  $('#hd').hidden=!p;$('#hd').textContent=n.hidden?'Encrypted':'Encrypt';$('#hd').classList.toggle('hid',!!n.hidden);
 }
 function touchN(n,w=0){n.updated=Date.now();save('notes',n.id,w);bar();renderSide();renderRight()}
 async function pickField(n){
@@ -876,58 +885,126 @@ function editFields(){
 }
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const unhex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
-const ITER=100000;
-async function pwHash(pw,salt,iter){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:unhex(salt),iterations:iter||ITER,hash:'SHA-256'},k,256))}
-async function matchPw(pw){const ids=[...S.locks.keys()],r=await Promise.all(ids.map(id=>{const l=S.locks.get(id);return pwHash(pw,l.salt,l.iter)}));const i=r.findIndex((h,j)=>h===S.locks.get(ids[j]).hash);return i<0?null:ids[i]}
+const ITER=600000,te=new TextEncoder(),td=new TextDecoder();
+const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const ub64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function kek(secret,salt,iter){const k=await crypto.subtle.importKey('raw',te.encode(secret),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:ub64(salt),iterations:iter||ITER,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function sealB(key,bytes){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes))}}
+async function openB(key,e){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(e.iv)},key,ub64(e.ct)))}
+const sealJ=(key,obj)=>sealB(key,te.encode(JSON.stringify(obj)));
+const openJ=async(key,e)=>JSON.parse(td.decode(await openB(key,e)));
+const dekImport=raw=>crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt','decrypt']);
+const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z2-7]/g,'');
+function newCode(){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',r=crypto.getRandomValues(new Uint8Array(25));let o='';for(const x of r)o+=A[x&31];return o.match(/.{5}/g).join('-')}
+function hubOf(col,src){if(col==='notes'){if(src.kind==='project'&&src.hidden)return src.id;for(const t of linksOf(src.body)){const h=byTitle(t,1);if(h&&h.kind==='project'&&h.hidden&&h!==src)return h.id}return null}return src.project||null}
+function lockOf(col,src){if(src._unseal)return null;const h=src._lock&&S.keys.has(src._lock)?src._lock:hubOf(col,src);return h&&S.keys.has(h)?h:null}
+async function unseal(col,id,data){try{const obj=await openJ(S.keys.get(data.lock),data.enc);const v=NORM[col](id,obj);v._lock=data.lock;MAP(col).set(id,v)}catch(e){}}
+// try a password or recovery code against every project's lock; returns {id,dek}
+async function tryOpen(secret){
+  const code=normCode(secret),tries=[];
+  for(const[id,l]of S.locks){
+    tries.push(kek(secret,l.salt,l.iter).then(k=>openB(k,l.wp)).then(raw=>({id,raw})).catch(()=>null));
+    if(code.length===25&&l.wr)tries.push(kek(code,l.rsalt,l.iter).then(k=>openB(k,l.wr)).then(raw=>({id,raw})).catch(()=>null));
+  }
+  const hit=(await Promise.all(tries)).find(Boolean);return hit?{id:hit.id,raw:hit.raw}:null;
+}
+async function loadKey(id,raw){
+  S.keys.set(id,await dekImport(raw));S.open.add(id);
+  for(const col of['notes','threads','log'])for(const[did,data]of S.raw[col])if(data.lock===id)await unseal(col,did,data);
+  LK=null;
+  // plain notes that link to this project (e.g. written by an AI without the key) get encrypted now
+  const h=S.notes.get(id);if(h)for(const n of S.notes.values())if(!n._lock&&n!==h&&linksOf(n.body).some(t=>key(t)===key(h.title))){n._lock=id;save('notes',n.id,0)}
+}
 function pwForm(title,text,fieldsHtml,okLabel,submit){
   $('#dlb').innerHTML=`<form id="d-pw"><h4>${esc(title)}</h4><p>${esc(text)}</p>${fieldsHtml}<div class="er" id="d-er"></div><div class="row"><button type="button" class="btn" id="d-no">Cancel</button><button class="btn pr" id="d-ok">${esc(okLabel)}</button></div></form>`;
   $('#dlg').classList.add('open');$('#dlb').querySelector('input')?.focus();
   $('#d-no').onclick=()=>$('#dlg').classList.remove('open');
-  $('#d-pw').onsubmit=async e=>{e.preventDefault();$('#d-ok').disabled=true;$('#d-er').textContent='';const er=await submit();$('#d-ok').disabled=false;if(er)$('#d-er').textContent=er;else $('#dlg').classList.remove('open')};
+  $('#d-pw').onsubmit=async e=>{e.preventDefault();const ok=$('#d-ok'),er0=$('#d-er');ok.disabled=true;er0.textContent='Working…';const er=await submit();if(!document.contains(ok))return;ok.disabled=false;er0.textContent=er||'';if(!er)$('#dlg').classList.remove('open')};
 }
-const NEWPW='<input type="password" id="d-p1" placeholder="New password" autocomplete="new-password"><input type="password" id="d-p2" placeholder="Repeat it" autocomplete="new-password">';
-async function newLock(id){
-  const a=$('#d-p1').value;if(a.length<4)return['Use at least 4 characters.'];if(a!==$('#d-p2').value)return["The two don't match."];
-  const other=await matchPw(a);if(other&&other!==id)return['Another project already uses that password. Pick a different one.'];
-  const salt=hex(crypto.getRandomValues(new Uint8Array(16))),lock={salt,iter:ITER,hash:await pwHash(a,salt,ITER)};
-  if(db)try{await db.doc('settings/lock-'+id).set(lock)}catch(e){return['Could not save the password.']}
-  S.locks.set(id,lock);return[null];
+const NEWPW='<input type="password" id="d-p1" placeholder="New password (8+ characters)" autocomplete="new-password"><input type="password" id="d-p2" placeholder="Repeat it" autocomplete="new-password">';
+async function checkNew(skipId){
+  const a=$('#d-p1').value;if(a.length<8)return['Use at least 8 characters.'];if(a!==$('#d-p2').value)return["The two don't match."];
+  const hit=await tryOpen(a);if(hit&&hit.id!==skipId)return['Another project already uses that password. Pick a different one.'];
+  return[null,a];
 }
+function showCode(title,code){
+  $('#dlb').innerHTML=`<div id="d-keep"></div><h4>${esc(title)}</h4><p>This recovery code opens the project if you forget its password. Save it somewhere safe, outside Rubellite: a password manager, or on paper. It is shown only once.</p><div class="mono" style="font-size:20px;letter-spacing:.06em;background:#0c0e11;border:1px solid #23272e;border-radius:8px;padding:14px;margin:0 0 14px;text-align:center;color:#fff">${esc(code)}</div><div class="row"><button class="btn" id="d-cp">Copy</button><button class="btn pr" id="d-done">I saved it</button></div>`;
+  $('#dlg').classList.add('open');
+  $('#d-cp').onclick=()=>navigator.clipboard.writeText(code).then(()=>toast('Copied'),()=>toast('Copy blocked; write it down'));
+  $('#d-done').onclick=()=>$('#dlg').classList.remove('open');
+}
+// give every doc of the project a fresh random id, so no id (like "my-secret-plan") reveals anything
+async function reid(hubId){
+  const h=S.notes.get(hubId),k=key(h.title),map=new Map([[hubId,uid('n')]]);
+  for(const n of S.notes.values())if(n!==h&&linksOf(n.body).some(t=>key(t)===k))map.set(n.id,S.threads.has(n.id)?uid('t'):uid('n'));
+  for(const t of S.threads.values())if(t.project===hubId&&!map.has(t.id))map.set(t.id,uid('t'));
+  const olds=[];
+  for(const[o,nw]of map){
+    const n=S.notes.get(o);if(n){const c={...n,id:nw,_local:1};S.notes.delete(o);S.notes.set(nw,c);olds.push(['notes',o])}
+    const t=S.threads.get(o);if(t){const c={...t,id:nw,project:map.get(t.project)||t.project,_local:1};S.threads.delete(o);S.threads.set(nw,c);olds.push(['threads',o])}
+  }
+  for(const t of S.threads.values())if(t.project===hubId)t.project=map.get(hubId);
+  for(const e of[...S.log.values()])if(e.project===hubId){const nid=uid('l');S.log.delete(e.id);olds.push(['log',e.id]);S.log.set(nid,{...e,id:nid,project:map.get(hubId),_local:1})}
+  for(const c of S.canvases.values()){let ch=0;for(const nd of c.nodes)if(nd.note&&map.has(nd.note)){nd.note=map.get(nd.note);ch=1}if(ch)touchC.call(null,c)}
+  return{newHub:map.get(hubId),olds};
+}
+function members(hubId){const out=[];for(const col of['notes','threads','log'])for(const v of MAP(col).values())if((col==='notes'?hubOf(col,v):v.project)===hubId)out.push([col,v.id]);return out}
 function hideP(n){
-  pwForm('Hide “'+n.title+'”','Give this project its own password. While locked it vanishes completely, together with every note that links to it. It hides; it does not encrypt.',NEWPW,'Hide it',async()=>{
-    const[er]=await newLock(n.id);if(er)return er;
-    n.hidden=true;S.open.add(n.id);touchN(n,0);afterLock();toast('Hidden. It stays open until you lock it or reload');
+  pwForm('Encrypt “'+n.title+'”','Give this project its own password. Its notes, threads and log are encrypted on this device before saving, so the stored copy is unreadable without the password or the recovery code. While locked, the project vanishes completely.',NEWPW,'Encrypt',async()=>{
+    const[er,pw]=await checkNew(null);if(er)return er;
+    const{newHub,olds}=await reid(n.id);const h=S.notes.get(newHub);
+    const dek=crypto.getRandomValues(new Uint8Array(32)),code=newCode(),salt=b64(crypto.getRandomValues(new Uint8Array(16))),rsalt=b64(crypto.getRandomValues(new Uint8Array(16)));
+    const lock={v:2,iter:ITER,salt,rsalt,wp:await sealB(await kek(pw,salt,ITER),dek),wr:await sealB(await kek(normCode(code),rsalt,ITER),dek)};
+    if(db)try{await db.doc('settings/lock-'+newHub).set(lock)}catch(e){return'Could not save the lock.'}
+    S.locks.set(newHub,lock);S.keys.set(newHub,await dekImport(dek));S.open.add(newHub);dek.fill(0);
+    h.hidden=true;h.updated=Date.now();LK=null;
+    for(const[col,id]of members(newHub)){const v=MAP(col).get(id);v._lock=newHub;await flush(col,id)}
+    for(const[col,id]of olds)await remove(col,id);
+    S.cur=newHub;location.hash='n-'+newHub;afterLock();
+    showCode('Encrypted. Save your recovery code',code);
   });
+}
+async function lockHub(id){
+  for(const[sid,x]of[...S.sess])if(x.hub===id)await endSession(sid);
+  for(const[col,did]of members(id)){if(timers[col+did]){clearTimeout(timers[col+did]);timers[col+did]=0;await flush(col,did)}}
+  for(const col of['notes','threads','log'])for(const v of[...MAP(col).values()])if(v._lock===id)MAP(col).delete(v.id);
+  S.keys.delete(id);S.open.delete(id);LK=null;
 }
 function manage(n){
-  $('#dlb').innerHTML=`<h4>${esc(n.title)}</h4><p>Hidden project with its own password.</p><div class="row" style="flex-wrap:wrap;justify-content:flex-start"><button class="btn pr" id="d-lock">Lock now</button><button class="btn" id="d-chg">Change password</button><button class="btn" id="d-vis">Make visible</button><button class="btn" id="d-no">Close</button></div>`;
+  $('#dlb').innerHTML=`<h4>${esc(n.title)}</h4><p>Encrypted project with its own password and recovery code.</p><div class="row" style="flex-wrap:wrap;justify-content:flex-start"><button class="btn pr" id="d-lock">Lock now</button><button class="btn" id="d-chg">Change password</button><button class="btn" id="d-ai">Open for an AI…</button><button class="btn" id="d-vis">Decrypt and make visible</button><button class="btn" id="d-no">Close</button></div>`;
   $('#dlg').classList.add('open');
   $('#d-no').onclick=()=>$('#dlg').classList.remove('open');
-  $('#d-lock').onclick=()=>{$('#dlg').classList.remove('open');S.open.delete(n.id);LK=null;afterLock();toast('Locked')};
-  $('#d-chg').onclick=()=>pwForm('Change password','For “'+n.title+'”.','<input type="password" id="d-p0" placeholder="Current password" autocomplete="current-password">'+NEWPW,'Save',async()=>{
-    const l=S.locks.get(n.id);if(l&&await pwHash($('#d-p0').value,l.salt,l.iter)!==l.hash)return'Current password is wrong.';
-    const[er]=await newLock(n.id);if(er)return er;toast('Password changed');});
-  $('#d-vis').onclick=async()=>{if(!await ask2('Make “'+n.title+'” visible?','Its password is removed and it shows like any other project.','Make visible'))return;
-    n.hidden=false;S.locks.delete(n.id);S.open.delete(n.id);touchN(n,0);afterLock();if(db)try{await db.doc('settings/lock-'+n.id).delete()}catch(e){}toast('Visible again')};
+  $('#d-lock').onclick=async()=>{$('#dlg').classList.remove('open');await lockHub(n.id);afterLock();toast('Locked')};
+  $('#d-ai').onclick=()=>openForAI(n);
+  $('#d-chg').onclick=()=>pwForm('Change password','For “'+n.title+'”. Your recovery code stays the same.','<input type="password" id="d-p0" placeholder="Current password or recovery code" autocomplete="current-password">'+NEWPW,'Save',async()=>{
+    const hit=await tryOpen($('#d-p0').value);if(!hit||hit.id!==n.id)return'Current password is wrong.';
+    const[er,pw]=await checkNew(n.id);if(er)return er;
+    const l={...S.locks.get(n.id)};l.salt=b64(crypto.getRandomValues(new Uint8Array(16)));l.iter=ITER;l.wp=await sealB(await kek(pw,l.salt,ITER),hit.raw);hit.raw.fill(0);
+    if(db)try{await db.doc('settings/lock-'+n.id).set(l)}catch(e){return'Could not save.'}
+    S.locks.set(n.id,l);toast('Password changed');});
+  $('#d-vis').onclick=async()=>{if(!await ask2('Decrypt “'+n.title+'”?','Its notes are saved as plain text again and its password and recovery code stop existing.','Decrypt'))return;
+    const ms=members(n.id);n.hidden=false;S.keys.delete(n.id);S.open.delete(n.id);S.locks.delete(n.id);
+    for(const[col,id]of ms){const v=MAP(col).get(id);v._unseal=1;delete v._lock;v.updated=Date.now();await flush(col,id)}
+    if(db)try{await db.doc('settings/lock-'+n.id).delete()}catch(e){}LK=null;afterLock();toast('Decrypted and visible')};
 }
 function unlock(){
-  pwForm('Unlock','Enter a project password.','<input type="password" id="d-p1" placeholder="Password" autocomplete="current-password">','Unlock',async()=>{
-    const id=await matchPw($('#d-p1').value);if(!id||!S.notes.has(id))return'No match.';
-    S.open.add(id);LK=null;afterLock();go('n-'+id);toast('Unlocked');
+  pwForm('Unlock','Enter a project password or its recovery code.','<input type="password" id="d-p1" placeholder="Password or recovery code" autocomplete="current-password">','Unlock',async()=>{
+    const hit=await tryOpen($('#d-p1').value);if(!hit)return'No match.';
+    await loadKey(hit.id,hit.raw);hit.raw.fill(0);afterLock();if(S.notes.has(hit.id))go('n-'+hit.id);toast('Unlocked');
   });
 }
-function lockAll(){S.open.clear();LK=null;afterLock()}
+async function lockAll(){for(const id of[...S.keys.keys()])await lockHub(id);S.open.clear();afterLock()}
 function afterLock(){
   LK=null;
   if(S.view==='note'&&!vis(cur())){location.hash='';route()}else{renderSide();renderRight();if(S.view==='note')bar()}
   if(S.view==='graph'){buildGraph();drawGraph();G.alpha=.5;loop()}
   if(S.view==='canvas')openCanvas(true);
 }
-$('#lk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='lk-u')unlock();else if(b.id==='lk-l'){lockAll();toast('All locked')}});
+$('#lk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='lk-u')unlock();else if(b.id==='lk-l'){lockAll().then(()=>toast('All locked'))}});
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(S.open.size&&hiddenAt&&Date.now()-hiddenAt>15*60000)lockAll()});
 $('#np').onclick=()=>{const n=createNote();n.kind='project';n.field='Unsorted';go('n-'+n.id)};
-function applySettings(snap){const L=new Map();for(const d of snap.docs||[]){const id=docId(d),v=d.data()||{};if(id.startsWith('lock-')&&v.hash&&v.salt)L.set(id.slice(5),v);if(id==='fields'&&Array.isArray(v.list))S.fields=v.list.map(String)}S.locks=L;renderSide();if(S.view==='note')bar()}
+function applySettings(snap){const L=new Map();for(const d of snap.docs||[]){const id=docId(d),v=d.data()||{};if(id.startsWith('lock-')&&v.v===2&&v.wp&&v.salt)L.set(id.slice(5),v);if(id==='fields'&&Array.isArray(v.list))S.fields=v.list.map(String)}S.locks=L;renderSide();if(S.view==='note')bar()}
 
 /* ---------- search engine ---------- */
 const sq=$('#sq');
@@ -1134,13 +1211,13 @@ const hashS=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))|0
 function mirrorPlan(){
   const sealed=sealer(),files=new Map(),used=new Set();
   const put=(id,path,content)=>{let p=path;if(used.has(p.toLowerCase()))p=path.replace(/(\.\w+)$/,` (${id.slice(-5)})$1`);used.add(p.toLowerCase());files.set(id,{path:p,content})};
-  for(const n of S.notes.values()){if(sealed(n))continue;const t=S.threads.get(n.id);let path;
+  for(const n of S.notes.values()){if(sealed(n)||n._lock)continue;const t=S.threads.get(n.id);let path;
     if(n.kind==='project')path=projDir(n)+'/'+fname(n.title)+'.md';
     else if(t){const h=S.notes.get(t.project);path=(h&&!sealed(h)?projDir(h)+'/Threads/':'Threads/')+fname(n.title)+'.md'}
     else{const h=hubFor(n);path=(h&&!sealed(h)?projDir(h)+'/':'Notes/')+fname(n.title)+'.md'}
     put(n.id,path,yml({id:n.id,kind:t?'thread':n.kind,field:n.kind==='project'?n.field:'',repo:n.repo,type:t?.type,chat:t?.chat,brief:t?.brief,created:new Date(n.created).toISOString(),updated:new Date(n.updated).toISOString()})+n.body)}
   for(const c of S.canvases.values())put(c.id,'Canvases/'+fname(c.name)+'.canvas',JSON.stringify(canvasJSON(c,o=>!sealed(o)),null,2));
-  for(const h of S.notes.values()){if(h.kind!=='project'||sealed(h))continue;const L=logOf(h.id).filter(e=>e.status==='approved');if(!L.length)continue;
+  for(const h of S.notes.values()){if(h.kind!=='project'||sealed(h))continue;const L=logOf(h.id).filter(e=>e.status==='approved'&&!e._lock);if(!L.length)continue;
     put('log-'+h.id,projDir(h)+'/Project log.md',`# ${h.title} · Project log\n\n`+CATS.filter(c=>c[0]!=='code').map(([k,t])=>{const E=L.filter(e=>e.cat===k);return E.length?`## ${t}\n`+E.map(e=>`- **${e.label}**${e.lang?' ('+e.lang+')':''}${e.detail?': '+e.detail:''}${e.ref?' · '+e.ref:''}`).join('\n')+'\n\n':''}).join(''))}
   return files;
 }
@@ -1157,6 +1234,7 @@ async function mirrorSync(){
     for(const[k,v]of Object.entries(idx.files||{}))if(v&&safeP(v.path))files[k]=v;
     for(const[k,v]of Object.entries(idx.att||{}))if(/^[\w.-]+$/.test(k)&&/^[a-z]{2,4}$/.test(v))att[k]=v;
     if(!plan.size&&Object.keys(files).length>3)throw new Error('Rubellite looks empty, so the mirror was left untouched');
+    await importFolder(fs,D,files);await importInbox(fs);await sessionTick(fs);
     const need=new Set();for(const{content}of plan.values())for(const m of content.matchAll(/\(asset:([\w.-]+)\)/g))need.add(m[1]);
     for(const id of need){if(att[id])continue;try{const r=await fetch('/_blob/'+id);if(!r.ok)continue;const ext={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp','image/svg+xml':'svg'}[(r.headers.get('content-type')||'').split(';')[0]]||'bin';await fs.mkdir(D+'/Attachments',{recursive:true});await fs.writeFile(D+'/Attachments/'+id+'.'+ext,new Uint8Array(await r.arrayBuffer()));att[id]=ext}catch(e){}}
     for(const[id,{path,content}]of plan){
@@ -1164,11 +1242,12 @@ async function mirrorSync(){
       if(old&&old.path===path&&old.h===hh)continue;
       await fs.mkdir(D+'/'+path.slice(0,path.lastIndexOf('/')),{recursive:true});await fs.writeFile(D+'/'+path,c2,'utf8');
       if(old&&old.path!==path&&await fs.exists(D+'/'+old.path))await fs.rm(D+'/'+old.path,{force:true});
-      files[id]={path,h:hh};
+      let m=0;try{m=(await fs.stat(D+'/'+path)).mtimeMs}catch(e){}files[id]={path,h:hh,m,t:Date.now()};
     }
     for(const id of Object.keys(files))if(!plan.has(id)){const pth=D+'/'+files[id].path;
       if(await fs.exists(pth)){const gone=!S.notes.has(id)&&!S.canvases.has(id)&&!id.startsWith('log-');if(gone)await desktop.shell.trashItem(pth).catch(()=>fs.rm(pth,{force:true}));else await fs.rm(pth,{force:true})}
       delete files[id]}
+    if(await fs.readFile(D+'/AGENTS.md','utf8').catch(()=>'')!==AGENTS_MD)await fs.writeFile(D+'/AGENTS.md',AGENTS_MD,'utf8');
     await fs.writeFile(D+'/.vault-index.json',JSON.stringify({files,att}),'utf8');MIR.last=Date.now();MIR.err='';
   }catch(e){MIR.err=e?.message||String(e)}
   MIR.busy=false;renderMirror();if(MIR.again){MIR.again=false;mirrorSoon()}
@@ -1178,7 +1257,7 @@ function renderMirror(msg){
   const el=$('#mir');if(!el)return;
   if(!desktop?.fs){el.innerHTML='<p class="none" style="padding:0 2px">Install Rubellite as a Mac app to keep a copy of every note in iCloud Drive › Rubellite.</p>';return}
   if(!MIR.on){el.innerHTML='<button class="btn" id="mi-on">Mirror to iCloud Drive</button>';return}
-  el.innerHTML=`<p class="none" style="padding:0 2px;width:100%">${esc(msg||(MIR.err?'Problem: '+MIR.err:MIR.last?'Synced '+ago(MIR.last)+(ago(MIR.last)==='now'?'':' ago'):'Waiting for notes…'))} · iCloud Drive › Rubellite. Hidden projects are never copied.</p><button class="btn" id="mi-s">Sync now</button><button class="btn" id="mi-f">Show in Finder</button><button class="btn" id="mi-off">Stop</button>`;
+  el.innerHTML=`<p class="none" style="padding:0 2px;width:100%">${esc(msg||(MIR.err?'Problem: '+MIR.err:MIR.last?'Synced '+ago(MIR.last)+(ago(MIR.last)==='now'?'':' ago'):'Waiting for notes…'))} · iCloud Drive › Rubellite. Encrypted projects are never copied.</p><button class="btn" id="mi-s">Sync now</button><button class="btn" id="mi-f">Show in Finder</button><button class="btn" id="mi-off">Stop</button>`;
 }
 $('#mir').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='mi-on'){const bad=await needFull();if(bad){toast(bad);return}MIR.on=true;try{localStorage.setItem('vault.mirror','1')}catch(x){}renderMirror('Starting…');mirrorSync()}
@@ -1186,13 +1265,109 @@ $('#mir').addEventListener('click',async e=>{const b=e.target.closest('button');
   else if(b.id==='mi-f')desktop.shell.showItemInFolder(MIR.dir).catch(x=>toast('Could not open Finder: '+x.message));
   else if(b.id==='mi-off'){MIR.on=false;try{localStorage.setItem('vault.mirror','0')}catch(x){}renderMirror();toast('Mirror stopped. Files already copied stay in iCloud Drive')}});
 setInterval(()=>{if(MIR.on&&!MIR.busy&&MIR.last)renderMirror()},60000);
-function appIcon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#07080a';x.fillRect(0,0,256,256);x.fillStyle='#ff2b3a';x.fillRect(58,62,30,132);x.fillStyle='#eceef1';x.font='900 150px Archivo, Arial Narrow, sans-serif';x.textBaseline='alphabetic';x.fillText('r',104,190);return c.toDataURL('image/png')}
+setInterval(()=>{if(MIR.on&&!MIR.busy&&!document.hidden)mirrorSync()},8000);
+function appIcon(){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(im,0,0,256,256);res(c.toDataURL('image/png'))};im.onerror=()=>res(null);im.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#07080a"/><g transform="translate(14,14) scale(0.95)"><circle cx="52" cy="50" r="43" fill="none" stroke="#5a2630" stroke-width="3.2"/><polygon points="57.9,16.0 69.8,47.0 49.0,85.5" fill="#ff2b3a"/><polygon points="57.9,16.0 49.0,85.5 35.7,42.6" fill="#a10c20"/><polygon points="14.4,12.5 22.8,20.7 21.9,36.0" fill="#ff2b3a"/><polygon points="14.4,12.5 21.9,36.0 11.3,24.3" fill="#a10c20"/><polygon points="98.4,57.6 96.9,66.5 86.9,72.7" fill="#ff2b3a"/><polygon points="98.4,57.6 86.9,72.7 89.6,60.8" fill="#a10c20"/><polygon points="29.1,78.2 30.3,84.8 24.9,91.8" fill="#ff2b3a"/><polygon points="29.1,78.2 24.9,91.8 23.7,82.7" fill="#a10c20"/></g></svg>')})}
 async function deskBoot(){
   renderMirror();if(!desktop?.fs)return;
-  desktop.app.dock.setIcon(appIcon()).catch(()=>{});
+  appIcon().then(u=>u&&desktop.app.dock.setIcon(u)).catch(()=>{});
+  if((await desktop.permissions.state('full-access').catch(()=>''))==='granted')sessionTick(desktop.fs);
   const st=await desktop.permissions.state('full-access').catch(()=>'unavailable');
   if(MIR.on&&st!=='granted'){MIR.err='allow full access to keep mirroring';renderMirror();$('#mir').insertAdjacentHTML('afterbegin','<button class="btn" id="mi-on">Allow access</button>')}
   else mirrorSoon();
+}
+
+/* ---------- other AIs: two-way folder sync, inbox, encrypted sessions ---------- */
+const AGENTS_MD=`# Rubellite vault: rules for AI assistants
+
+This folder is a mirror of the user's Rubellite notes app. Rubellite reads changes made here back into the app.
+
+## Layout
+- \`Projects/<Field>/<Project>/<Project>.md\`: a project's hub note
+- \`Projects/<Field>/<Project>/*.md\`: notes that belong to that project
+- \`Projects/<Field>/<Project>/Threads/*.md\`: one note per AI chat that worked on the project
+- \`Notes/\`: notes outside any project; \`Canvases/\`: JSON Canvas boards (read only)
+- Every note starts with YAML front matter (\`id\`, \`kind\`, ...). Keep it, and never change \`id\`.
+
+## Rules
+1. Projects stay separate. Only read and write inside the project you are working on, unless the user asks you to connect projects.
+2. Link notes with [[Exact Title]] wikilinks. Every note in a project starts with \`Project: [[Project title]]\`.
+3. One idea per note, with a clear title. Reuse existing notes instead of making near-duplicates; append rather than rewrite.
+4. When you work on a project, keep a thread note in its \`Threads/\` folder: front matter \`kind: "thread"\`, \`type\` (Research, Coding, Design or Writing) and \`brief\` (max ~400 characters: what was done, decided, and what's open). Add a dated line at each milestone and a \`## Summary\` when the work wraps up.
+5. To read another thread's context, read its \`brief\` first and open the full note only if it matters.
+6. Never delete files, and never edit \`Project log.md\` (it is generated). Suggest project-log entries through the Rubellite MCP tool \`suggest_log_entry\`, if you have it.
+7. Encrypted projects are never in this folder. Do not guess at them.
+8. Write only what the user said or decided; label your own suggestions as suggestions.
+`;
+async function walkMd(fs,root,rel){const out=[];let ents=[];try{ents=await fs.readdir(root+(rel?'/'+rel:''))}catch(e){return out}
+  for(const e of ents){const r=rel?rel+'/'+e.name:e.name;if(e.name.startsWith('.')||['Attachments','Canvases','AGENTS.md'].includes(r))continue;
+    if(e.isDirectory){if(r.split('/').length<8)out.push(...await walkMd(fs,root,r))}else if(e.isFile&&r.endsWith('.md')&&!r.endsWith('/Project log.md'))out.push(r)}
+  return out}
+function parseMd(t){const m=t.match(/^---\n([\s\S]*?)\n---\n\n?/),fm={};if(m)for(const l of m[1].split('\n')){const i=l.indexOf(':');if(i>0){const k=l.slice(0,i).trim(),v=l.slice(i+1).trim();try{fm[k]=JSON.parse(v)}catch(e){fm[k]=v.replace(/^["']|["']$/g,'')}}}return{fm,body:m?t.slice(m[0].length):t}}
+function hubByFolder(parts){return parts[0]==='Projects'&&parts.length>=4?[...S.notes.values()].find(h=>h.kind==='project'&&!h._lock&&fname(h.title)===parts[2]):null}
+async function importFolder(fs,D,files){
+  const byPath=new Map(Object.entries(files).map(([id,v])=>[v.path,id]));
+  for(const rel of await walkMd(fs,D,'')){
+    let st;try{st=await fs.stat(D+'/'+rel)}catch(e){continue}
+    const id0=byPath.get(rel),rec=id0&&files[id0];
+    if(rec&&rec.m&&st.mtimeMs<=rec.m)continue;
+    let text;try{text=await fs.readFile(D+'/'+rel,'utf8')}catch(e){continue}
+    const hh=hashS(text);if(rec&&rec.h===hh){rec.m=st.mtimeMs;continue}
+    const{fm,body}=parseMd(text),parts=rel.split('/'),name=parts[parts.length-1].replace(/\.md$/,'');
+    const id=[fm.id,id0].find(x=>x&&S.notes.has(x));
+    if(id){const n=S.notes.get(id);if(n._lock)continue;
+      if(n.body!==body){if(rec&&n.updated>(rec.t||0)){const c=createNote(n.title+' (edited outside)',body);toast('Conflict: kept both versions of “'+n.title+'”');files[c.id]={path:rel,h:hh,m:st.mtimeMs,t:Date.now()};continue}
+        n.body=body;n.updated=Date.now();save('notes',id,0)}
+      const t=S.threads.get(id);if(t&&fm.brief!=null&&String(fm.brief)!==t.brief){t.brief=String(fm.brief).slice(0,1000);t.updated=Date.now();save('threads',id,0)}
+      files[id]={path:rel,h:hh,m:st.mtimeMs,t:Date.now()};
+    }else{
+      const hub=hubByFolder(parts);let b=body;
+      if(hub&&!linksOf(b).some(x=>key(x)===key(hub.title)))b='Project: [['+hub.title+']]\n\n'+b;
+      const n=createNote(String(fm.title||name).slice(0,200),b);
+      if(hub&&(fm.kind==='thread'||parts[3]==='Threads')){S.threads.set(n.id,{id:n.id,project:hub.id,type:TYPES.includes(fm.type)?fm.type:'Research',title:n.title,brief:String(fm.brief||'').slice(0,1000),chat:/^https:\/\//.test(fm.chat||'')?fm.chat:'',created:Date.now(),updated:Date.now(),_local:1});save('threads',n.id,0)}
+      files[n.id]={path:rel,h:hh,m:st.mtimeMs,t:Date.now()};toast('Added “'+n.title+'” from the folder');
+    }
+  }
+}
+// log suggestions dropped by the MCP server: ~/.rubellite/inbox/*.json
+async function importInbox(fs){
+  const dir='~/.rubellite/inbox';let ents=[];try{ents=await fs.readdir(dir)}catch(e){return}
+  for(const e of ents){if(!e.isFile||!e.name.endsWith('.json'))continue;const f=dir+'/'+e.name;
+    try{const x=JSON.parse(await fs.readFile(f,'utf8'));const hub=[...S.notes.values()].find(h=>h.kind==='project'&&!h._lock&&key(h.title)===key(x.project));
+      if(hub&&CATS.some(c=>c[0]===x.cat&&c[0]!=='code')&&x.label){const l={id:uid('l'),project:hub.id,cat:x.cat,label:String(x.label).slice(0,200),detail:String(x.detail||'').slice(0,500),ref:String(x.ref||'').slice(0,500),lang:String(x.lang||'').slice(0,40),status:'suggested',by:String(x.by||'ai').slice(0,40),created:Date.now(),_local:1};S.log.set(l.id,l);save('log',l.id,0)}}catch(err){}
+    await fs.rm(f,{force:true}).catch(()=>{})}
+}
+// encrypted one-project sessions for other AIs: ~/.rubellite/sessions/<id>.json holds only ciphertext
+S.sess=new Map();
+const b64u=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function openForAI(h){
+  $('#dlb').innerHTML=`<h4>Open “${esc(h.title)}” for an AI</h4><p>One AI gets temporary access to this one project through the Rubellite MCP server. The data on disk stays encrypted; the access key exists only in the token below and in this app's memory. Anything the AI reads is sent to that AI's company.</p><select id="d-hr" class="cin" style="margin-bottom:12px"><option value="1">For 1 hour</option><option value="8">For 8 hours</option><option value="24">For 1 day</option></select><div class="er" id="d-er"></div><div class="row"><button class="btn" id="d-no">Cancel</button><button class="btn pr" id="d-go">Create access token</button></div>`;
+  $('#dlg').classList.add('open');$('#d-no').onclick=()=>$('#dlg').classList.remove('open');
+  $('#d-go').onclick=async()=>{
+    const bad=await needFull();if(bad){$('#d-er').textContent=bad;return}
+    const sid=b64u(crypto.getRandomValues(new Uint8Array(9))),raw=crypto.getRandomValues(new Uint8Array(32)),k=await dekImport(raw),exp=Date.now()+(+$('#d-hr').value)*3600e3;
+    const payload={project:h.title,expires:exp,notes:vn().filter(n=>n===h||hubOf('notes',n)===h.id).map(n=>({id:n.id,title:n.title,body:n.body,thread:S.threads.get(n.id)?{type:S.threads.get(n.id).type,brief:S.threads.get(n.id).brief}:null}))};
+    try{await desktop.fs.mkdir('~/.rubellite/sessions',{recursive:true});await desktop.fs.writeFile('~/.rubellite/sessions/'+sid+'.json',JSON.stringify({v:1,id:sid,expires:exp,...await sealJ(k,payload)}),'utf8')}catch(e){$('#d-er').textContent='Could not write the session: '+e.message;return}
+    S.sess.set(sid,{hub:h.id,key:k,expires:exp});const tok='rbl_'+sid+'_'+b64u(raw);raw.fill(0);
+    $('#dlb').innerHTML=`<div id="d-keep"></div><h4>Access token</h4><p>Give this to the AI (for example: “open my Rubellite session with this token”). It works until ${esc(new Date(exp).toLocaleString())}, until you lock the project, or until you close Rubellite.</p><div class="mono" style="word-break:break-all;background:#0c0e11;border:1px solid #23272e;border-radius:8px;padding:12px;margin:0 0 14px;color:#fff">${esc(tok)}</div><div class="row"><button class="btn" id="d-rv">Revoke now</button><button class="btn" id="d-cp">Copy</button><button class="btn pr" id="d-done">Done</button></div>`;
+    $('#d-cp').onclick=()=>navigator.clipboard.writeText(tok).then(()=>toast('Copied'),()=>toast('Copy blocked'));
+    $('#d-rv').onclick=async()=>{await endSession(sid);$('#dlg').classList.remove('open');toast('Access revoked')};
+    $('#d-done').onclick=()=>$('#dlg').classList.remove('open');
+  };
+}
+async function endSession(sid){S.sess.delete(sid);if(desktop?.fs)for(const f of[sid+'.json',sid+'.out.jsonl'])await desktop.fs.rm('~/.rubellite/sessions/'+f,{force:true}).catch(()=>{})}
+// pull what the AI wrote (encrypted outbox), end expired sessions, remove leftovers from earlier runs
+async function sessionTick(fs){
+  let ents=[];try{ents=await fs.readdir('~/.rubellite/sessions')}catch(e){return}
+  for(const e of ents){const sid=e.name.split('.')[0],x=S.sess.get(sid);
+    if(!x||x.expires<Date.now()){await endSession(sid);continue}
+    if(!e.name.endsWith('.out.jsonl'))continue;const f='~/.rubellite/sessions/'+e.name;
+    let lines=[];try{lines=(await fs.readFile(f,'utf8')).split('\n').filter(Boolean)}catch(er){continue}
+    await fs.rm(f,{force:true}).catch(()=>{});const h=S.notes.get(x.hub);if(!h||!S.keys.has(x.hub))continue;
+    for(const ln of lines){try{const op=await openJ(x.key,JSON.parse(ln));
+      if(op.op==='append'){const n=[...S.notes.values()].find(m=>key(m.title)===key(op.title)&&hubOf('notes',m)===x.hub);if(n){n.body=n.body.replace(/\s*$/,'')+'\n\n'+String(op.text);n.updated=Date.now();save('notes',n.id,0)}}
+      if(op.op==='create'&&op.title){let b=String(op.body||'');if(!linksOf(b).some(t=>key(t)===key(h.title)))b='Project: [['+h.title+']]\n\n'+b;const n=createNote(String(op.title).slice(0,200),b);n._lock=x.hub}
+    }catch(er){}}
+  }
 }
 
 /* ---------- Claude ---------- */

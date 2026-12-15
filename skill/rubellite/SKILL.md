@@ -24,7 +24,7 @@ Rubellite is the user's private notes app, built as a Claude artifact with a dat
 
 `log/<id>` = `{ project, cat: "stack"|"language"|"file"|"source"|"origin", label, detail, ref, lang, status, by: "claude", created }`. Always write `status: "suggested"`; the user approves in the app.
 
-`settings/fields` = `{ list }`: the user's fields. `settings/lock-<projectId>` docs hold password hashes: never read them out, change or delete them.
+`settings/fields` = `{ list }`: the user's fields. `settings/lock-<projectId>` docs hold an encrypted project's wrapped key: never change or delete them.
 
 `canvases/<id>`: only touch when asked.
 
@@ -51,10 +51,11 @@ A project is "big" when it spans several sessions, piles up decisions, files or 
 ## Project log
 While working in a linked chat, suggest entries (status `suggested`), skipping duplicates: `stack` (frameworks, hosting, tools), `language`, `file` (important paths, with `lang`), `source` (search engines, tools and key sites used for research, with the https link), `origin` (what was created where). Mention that suggestions are waiting for approval.
 
-## Hidden projects
-- Every note linking to a hidden hub is hidden with it; don't set `hidden` on sub-notes.
-- Never bring up a hidden project unless the user names it in the current chat. Leave hidden notes out of general searches.
-- Never link a visible note to a hidden hub unless asked. Only the user hides or unhides.
+## Encrypted projects
+- A doc shaped `{ enc: {iv, ct}, lock, ... }` belongs to an encrypted project. Its content is ciphertext: you cannot read it, and you must never write, change or delete it.
+- Never write plaintext notes, threads or log entries for an encrypted project, and never guess at its contents.
+- To work on one, the user unlocks it in the app and chooses **Open for an AI…**, which gives a token for the Rubellite MCP server's `open_session` tool. Without that, tell the user the project is locked.
+- Never bring up a hidden or encrypted project unless the user names it in the current chat.
 
 ## Save and find
 - Save: list notes first and reuse existing titles. One idea per note. To append, read the doc, then `update` with `ifVersion`. Write only what the user said or decided, and label your suggestions. Tell them in one line what changed.
