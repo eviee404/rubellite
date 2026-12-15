@@ -56,7 +56,7 @@ Something not working? See [Troubleshooting](#troubleshooting).
 | **Project log** | Stack, languages, files, sources and origins. Claude suggests entries; you approve them |
 | **Code scan** | Point a project at a GitHub repo or Mac folder: lines per language, plus a readability review by Claude |
 | **Encrypted projects** | Each with its own password and recovery code, encrypted on your device with AES-256. While locked, they vanish completely |
-| **Graph** | The whole vault with size stats, or one project at a time |
+| **Graph** | Grouped by project and coloured by type, with hover summaries, focus mode, zoom and filters; whole vault or one project |
 | **Canvas** | Infinite board of text and note cards with arrows; exports to [JSON Canvas](https://jsoncanvas.org) |
 | **Search** | Accent-insensitive, `"exact phrases"`, `-exclusions`, whole words, match case, per project |
 | **Rich notes** | Images (paste or drop), charts from plain text, Mermaid diagrams |

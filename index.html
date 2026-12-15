@@ -245,7 +245,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:56px;padding:0 14p
 <style>
 #v-graph{background:radial-gradient(ellipse at 50% 45%,#12151a 0%,var(--bg) 70%)}
 #gs{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-#gs line{stroke:#3a4048;stroke-width:1.2}
+#gs line{stroke:#3a4048;stroke-width:1.2;vector-effect:non-scaling-stroke}#gs .gn circle{vector-effect:non-scaling-stroke}
 #gs .gn circle{stroke:var(--bg);stroke-width:1.5;cursor:pointer}
 #gs .gn.t-note circle{fill:#9aa1aa}#gs .gn.t-thread circle{fill:#e0a13a}#gs .gn.t-research circle{fill:#4fc3f7}#gs .gn.t-project circle{fill:var(--red);stroke:#ffffff30;stroke-width:3}
 #gs .gn.un circle{fill:var(--bg);stroke:#4a5058;stroke-dasharray:2 2}
@@ -683,7 +683,7 @@ function buildGraph(){
   G.nodes=$('#g-orph').checked?nodes:nodes.filter(o=>o.deg||o.id===S.cur);
   // one area per project
   G.anc=new Map();const hubs=[...new Set(G.nodes.map(o=>o.hub).filter(Boolean))],loose=G.nodes.some(o=>!o.hub),cx=G.W/2,cy=G.H/2;
-  if(!sc&&hubs.length){const R=Math.min(G.W,G.H)*(hubs.length>1?.36:.2)+hubs.length*14;hubs.forEach((h,i)=>{const an=-Math.PI/2+i*2*Math.PI/hubs.length+(loose?0:.3);G.anc.set(h,{x:cx+Math.cos(an)*R*(loose||hubs.length>1?1:0),y:cy+Math.sin(an)*R*.8*(loose||hubs.length>1?1:0),title:S.notes.get(h)?.title||''})})}
+  if(!sc&&hubs.length){const R=Math.max(Math.min(G.W,G.H)*(hubs.length>1?.42:.25),Math.sqrt(G.nodes.length)*70)+hubs.length*20;hubs.forEach((h,i)=>{const an=-Math.PI/2+i*2*Math.PI/hubs.length+(loose?0:.3);G.anc.set(h,{x:cx+Math.cos(an)*R*(loose||hubs.length>1?1:0),y:cy+Math.sin(an)*R*.8*(loose||hubs.length>1?1:0),title:S.notes.get(h)?.title||''})})}
   for(const o of G.nodes){const p=G.pos.get(o.id),A=G.anc.get(o.hub)||{x:cx,y:cy};if(p){o.x=p.x;o.y=p.y}else{const a=Math.random()*6.283,r=20+Math.random()*60;o.x=A.x+Math.cos(a)*r;o.y=A.y+Math.sin(a)*r}o.vx=o.vy=0;
     o.r=o.real?(o.type==='project'?13+Math.sqrt(o.deg)*2.2:4+Math.sqrt(o.deg)*2.4):4}
   G.links=links.filter(l=>G.nodes.includes(l.s)&&G.nodes.includes(l.t));
@@ -709,29 +709,29 @@ function drawGraph(){
 }
 function tick(){
   const N=G.nodes,a=G.alpha,cx=G.W/2,cy=G.H/2;
-  for(let i=0;i<N.length;i++){const p=N[i];for(let j=i+1;j<N.length;j++){const q=N[j];let dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;if(d2>160000)continue;if(d2<1){dx=Math.random()-.5;dy=Math.random()-.5;d2=1}
-    const d=Math.sqrt(d2),same=p.hub&&p.hub===q.hub,f=(same?2600:3600)/d2*a,fx=dx/d*f,fy=dy/d*f;p.vx+=fx;p.vy+=fy;q.vx-=fx;q.vy-=fy}}
-  for(const l of G.links){const dx=l.t.x-l.s.x,dy=l.t.y-l.s.y,d=Math.sqrt(dx*dx+dy*dy)||1,same=l.s.hub&&l.s.hub===l.t.hub,f=(d-(same?80:130))*(same?.05:.015)*a,fx=dx/d*f,fy=dy/d*f;l.s.vx+=fx;l.s.vy+=fy;l.t.vx-=fx;l.t.vy-=fy}
+  for(let i=0;i<N.length;i++){const p=N[i];for(let j=i+1;j<N.length;j++){const q=N[j];let dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;if(d2>360000)continue;if(d2<1){dx=Math.random()-.5;dy=Math.random()-.5;d2=1}
+    const d=Math.sqrt(d2),same=p.hub&&p.hub===q.hub,f=(same?5200:7000)/d2*a,fx=dx/d*f,fy=dy/d*f;p.vx+=fx;p.vy+=fy;q.vx-=fx;q.vy-=fy}}
+  for(const l of G.links){const dx=l.t.x-l.s.x,dy=l.t.y-l.s.y,d=Math.sqrt(dx*dx+dy*dy)||1,same=l.s.hub&&l.s.hub===l.t.hub,f=(d-(same?140:220))*(same?.045:.012)*a,fx=dx/d*f,fy=dy/d*f;l.s.vx+=fx;l.s.vy+=fy;l.t.vx-=fx;l.t.vy-=fy}
   for(const p of N){if(p.fx!=null){p.x=p.fx;p.y=p.fy;p.vx=p.vy=0}else{const A=G.anc.get(p.hub),gx=A?A.x:cx,gy=A?A.y:cy,k=A?(p.type==='project'?.05:.02):.012;p.vx+=(gx-p.x)*k*a;p.vy+=(gy-p.y)*k*a;p.vx*=.6;p.vy*=.6;p.x+=p.vx;p.y+=p.vy}G.pos.set(p.id,{x:p.x,y:p.y})}
   G.alpha*=.985;
 }
 function labels(){
   const k=G.k,lit=G.lit,placed=[],min=k>=1.6?0:k>=1.15?1:k>=.8?3:6;
-  const dots=G.nodes.map(o=>({id:o.id,x:o.x*k+G.tx-o.r*k,y:o.y*k+G.ty-o.r*k,w:o.r*2*k,h:o.r*2*k})),hit=(r,x,y,w,h)=>x<r.x+r.w&&x+w>r.x&&y<r.y+r.h&&y+h>r.y;
+  const dots=G.nodes.map(o=>{const r=(o.rs||o.r)*k;return{id:o.id,x:o.x*k+G.tx-r,y:o.y*k+G.ty-r,w:r*2,h:r*2}}),hit=(r,x,y,w,h)=>x<r.x+r.w&&x+w>r.x&&y<r.y+r.h&&y+h>r.y;
   const C=G.nodes.map(o=>({o,pr:(lit?.has(o.id)?1e6:0)+(o.type==='project'?1e5:0)+(o.id===S.cur?5e4:0)+o.deg*100+(o.real?1:0)})).sort((a,b)=>b.pr-a.pr);
   const me=G.focus||hover.id;
   for(const{o}of C){const must=o.id===me||(o.type==='project'&&!(lit&&!lit.has(o.id)))||o.id===S.cur;let show=must||(lit?lit.has(o.id):o.deg>=min);
-    if(show){const w=o.label.length*6.4+6,h=15,x=o.x*k+G.tx-w/2,y=o.y*k+G.ty+o.r*k+4;
+    if(show){const w=o.label.length*6.4+6,h=15,x=o.x*k+G.tx-w/2,y=o.y*k+G.ty+(o.rs||o.r)*k+4;
       if(!must&&(placed.some(r=>hit(r,x,y,w,h))||dots.some(r=>r.id!==o.id&&hit(r,x,y,w,h))))show=false;
       if(show)placed.push({x,y,w,h})}
     o.tx.style.display=show?'':'none'}
 }
 function paint(){
   gg.setAttribute('transform',`translate(${G.tx},${G.ty}) scale(${G.k})`);
-  if(G.lk!==G.k){G.lk=G.k;const fs=12/G.k;for(const o of G.nodes){o.tx.setAttribute('font-size',fs);o.tx.setAttribute('dy',o.r+fs*1.15)}for(const g of G.glb||[])g.el.setAttribute('font-size',22/Math.max(G.k,.5))}
+  if(G.lk!==G.k){G.lk=G.k;const fs=12/G.k,rf=Math.pow(G.k,-.5);for(const o of G.nodes){o.rs=o.r*rf;o.el.firstChild.setAttribute('r',o.rs);o.tx.setAttribute('font-size',fs);o.tx.setAttribute('dy',o.rs+fs*1.15)}for(const g of G.glb||[])g.el.style.fontSize=(20/G.k)+'px'}
   for(const l of G.links){l.el.setAttribute('x1',l.s.x);l.el.setAttribute('y1',l.s.y);l.el.setAttribute('x2',l.t.x);l.el.setAttribute('y2',l.t.y)}
   for(const o of G.nodes)o.el.setAttribute('transform',`translate(${o.x},${o.y})`);
-  for(const g of G.glb||[]){const M=G.nodes.filter(o=>o.hub===g.h);if(M.length<2){g.el.style.display='none';continue}g.el.style.display='';let x=0,y=1e9;for(const o of M){x+=o.x;y=Math.min(y,o.y-o.r)}g.el.setAttribute('x',x/M.length);g.el.setAttribute('y',y-16/G.k)}
+  for(const g of G.glb||[]){const M=G.nodes.filter(o=>o.hub===g.h);if(M.length<2){g.el.style.display='none';continue}g.el.style.display='';let x=0,y=1e9;for(const o of M){x+=o.x;y=Math.min(y,o.y-(o.rs||o.r))}g.el.setAttribute('x',x/M.length);g.el.setAttribute('y',y-16/G.k)}
   labels();
 }
 function gFit(){const N=G.nodes;if(!N.length)return;let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const o of N){a=Math.min(a,o.x-o.r);b=Math.min(b,o.y-o.r-(G.anc.has(o.hub)?30:0));c=Math.max(c,o.x+o.r);d=Math.max(d,o.y+o.r+18)}

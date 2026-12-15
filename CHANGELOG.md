@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 (December 2026)
+
+- **Readable graph:** each project gets its own area with its name over it; colours by type (project, note, thread, research) with a key; projects drawn biggest, other dots sized by their links.
+- **Smart labels** that never overlap, plus a hover summary for every dot.
+- **Focus mode:** click a dot to fade everything not connected to it; a card shows its summary with an Open button.
+- **Zoom:** + / − / Fit buttons and keys. Links are longer, and dots keep their size as you zoom, so the graph spreads out when you zoom in.
+- **Filters** for threads and research.
+- Checks panel: severity dots instead of thick side borders.
+
 ## 1.2.0 (December 2026)
 
 - **Checks panel** on every project: quick checks for broken links, duplicates, empty notes, stale to-dos, quiet threads, an outdated project note and project-log mismatches, plus a **Deep check with Claude** for contradictions, outdated statements and gaps.
