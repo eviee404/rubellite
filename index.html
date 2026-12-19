@@ -70,6 +70,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:56px;padding:0 14p
   <div id="qw"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><input id="q" placeholder="Search or create  ⌘K" autocomplete="off" spellcheck="false"><div id="qr"></div></div>
   <div class="sp"></div>
   <div id="st"><i></i><span>Connecting</span></div>
+  <button class="btn" id="vp"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2" width="5.5" height="5.5" rx="1"/><rect x="9" y="2" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9.5" width="5.5" height="5" rx="1"/><rect x="9" y="9.5" width="5.5" height="5" rx="1"/></svg><span class="hl">Projects</span></button>
   <button class="btn" id="vs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><span class="hl">Search</span></button>
   <button class="btn" id="vg"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="3.5" cy="4" r="2"/><circle cx="12.5" cy="3.5" r="1.5"/><circle cx="9" cy="12" r="2.5"/><path d="M5.3 5 7.6 10M5.4 3.9l5.6-.3M11.9 5l-2 4.6"/></svg><span class="hl">Graph</span></button>
   <button class="btn" id="hp" title="Take the tour" aria-label="Take the tour">?</button>
@@ -132,6 +133,27 @@ claude-header{display:flex;align-items:center;gap:10px;height:56px;padding:0 14p
 .emp code{font:14px var(--m);color:var(--ink);background:var(--p2);padding:2px 6px;border-radius:4px}
 </style>
 <main id="main">
+<section class="view" id="v-projects"><div class="phw">
+  <div class="phh"><h1>Projects <span id="ph-n"></span></h1><button class="btn pr" id="ph-new">+ New project</button></div>
+  <div class="phf"><input id="ph-q" placeholder="Filter projects" autocomplete="off" spellcheck="false"><select id="ph-s" aria-label="Sort"><option value="recent">Recently edited</option><option value="name">Name</option><option value="active">Most threads</option></select></div>
+  <div class="phc" id="ph-c" role="tablist" aria-label="Fields"></div>
+  <div class="phg" id="ph-g"></div>
+</div></section>
+<style>
+#v-projects{overflow:auto}.phw{max-width:1100px;margin:0 auto;padding:clamp(22px,4vw,48px) clamp(16px,4vw,40px) 100px}
+.phh{display:flex;align-items:center;gap:12px;margin-bottom:18px}.phh h1{font:900 clamp(40px,5vw,60px)/1 var(--h);font-stretch:62%;margin:0 auto 0 0}.phh h1 span{color:var(--dim);font-size:.55em;font-weight:700}
+.phf{display:flex;gap:8px;margin-bottom:12px}#ph-q{flex:1;min-width:0;height:40px;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:0 12px;color:var(--ink);font-size:15px;outline:0}#ph-q:focus{border-color:#ff2b3a}
+#ph-s{height:40px;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:0 10px;color:var(--ink);font-size:14px}
+.phc{display:flex;gap:6px;overflow-x:auto;margin-bottom:22px;scrollbar-width:none}.phc button{flex:none;height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--ln);background:var(--p1);color:var(--mut);font-size:13px}.phc button.on{background:#ff2b3a;border-color:#ff2b3a;color:#07080a;font-weight:600}.phc em{font-style:normal;opacity:.7;margin-left:4px}
+.phg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.pc{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--p1);border:1px solid var(--ln);border-radius:12px;padding:18px;min-height:170px;transition:border-color .15s,transform .15s}.pc:hover{border-color:#ff2b3a88;transform:translateY(-1px)}
+.pc .pt{display:flex;align-items:flex-start;gap:8px}.pc h3{font:800 24px/1.05 var(--h);font-stretch:78%;margin:0;color:#fff;flex:1;overflow-wrap:anywhere}
+.pc .fd{font-size:12px;color:var(--dim);font-weight:600}.pc .lk{font-size:11px;color:#ff8d95;border:1px solid #ff2b3a66;border-radius:10px;padding:1px 7px;white-space:nowrap}
+.pc p{margin:0;color:var(--mut);font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+.pc .ps{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim)}.pc .ps b{color:var(--ink);font-weight:600}.pc .ps .w{color:#ff8d95}
+.phe{grid-column:1/-1;text-align:center;color:var(--mut);padding:60px 0}
+@media(max-width:760px){.phg{grid-template-columns:1fr}.phh .btn{height:36px}}
+</style>
 <section class="view" id="v-empty">
   <div class="emp">
     <h1 id="eh">Nothing stored.<br>Yet.</h1>
@@ -218,7 +240,7 @@ body.focus #app{grid-template-columns:1fr!important}body.focus .nw{max-width:680
 #fst h5{margin:0 0 6px;color:var(--ink);font:700 13px var(--f)}@media(max-width:1100px){#fst{display:none!important}}
 #tabs,#more{display:none}
 @media(max-width:760px){
-#mb,#vs,#vg,#rb{display:none!important}#q{min-width:0}
+#mb,#vs,#vg,#rb,#vp{display:none!important}#q{min-width:0}
 #app{height:calc(100% - 56px - 62px - env(safe-area-inset-bottom))}#side,#right{bottom:calc(62px + env(safe-area-inset-bottom))}
 #tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;height:calc(62px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--p1);border-top:1px solid var(--ln)}
 #tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);font-size:11px;font-weight:600}
@@ -444,7 +466,7 @@ body.focus #app{grid-template-columns:1fr!important}body.focus .nw{max-width:680
 #toast.open{display:block}
 </style>
 <div id="dlg"><div class="dl" id="dlb"></div></div>
-<nav id="tabs" aria-label="Sections"><button data-tab="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span>Notes</span></button><button data-tab="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search</span></button><button data-tab="graph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="6" r="2"/><circle cx="13" cy="18" r="3"/><path d="m8 9 3.6 6.4M8.4 6.6l7.6-.4M17 8l-2.6 7.4"/></svg><span>Graph</span></button><button data-tab="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6"/></svg><span>Ask</span></button></nav>
+<nav id="tabs" aria-label="Sections"><button data-tab="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Projects</span></button><button data-tab="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span>Notes</span></button><button data-tab="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search</span></button><button data-tab="graph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="6" r="2"/><circle cx="13" cy="18" r="3"/><path d="m8 9 3.6 6.4M8.4 6.6l7.6-.4M17 8l-2.6 7.4"/></svg><span>Graph</span></button><button data-tab="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6"/></svg><span>Ask</span></button></nav>
 <div id="sheet" hidden><div class="sb"></div><div class="sp" role="dialog" aria-label="Note actions"></div></div>
 <div id="ov"></div><div id="tour"></div><div id="fwc"></div><div id="fst"></div>
 <div id="toast" role="status"></div>
@@ -601,22 +623,23 @@ function renderSide(){
 }
 
 /* ---------- views & router ---------- */
-function show(v){S.view=v;$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$('#vg').classList.toggle('on',v==='graph');$('#vs').classList.toggle('on',v==='search');if(v!=='graph')cancelAnimationFrame(G.raf);renderSide();renderRight()}
+function show(v){S.view=v;$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$('#vg').classList.toggle('on',v==='graph');$('#vs').classList.toggle('on',v==='search');$('#vp').classList.toggle('on',v==='projects');if(typeof tabsOn==='function')setTimeout(tabsOn,0);if(v!=='graph')cancelAnimationFrame(G.raf);renderSide();renderRight()}
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 function route(){
   const h=location.hash.slice(1);closeDrawers();
   if(h==='graph'||h.startsWith('graph-')){const id=h.slice(6);G.scope=id&&vis(S.notes.get(id))?id:'';show('graph');openGraph();return}
   if(h==='search'){show('search');openSearch();return}
+  if(h==='projects'){show('projects');renderPH();return}
   if(h.startsWith('c-')&&S.canvases.has(h.slice(2))){S.cv=h.slice(2);show('canvas');openCanvas();return}
   if(h.startsWith('n-')&&S.notes.has(h.slice(2))){const n=S.notes.get(h.slice(2));if(!vis(n)){location.hash='';route();return}S.cur=n.id;show('note');openNote();return}
   if(!S.loaded&&h){return}
   const f=sorted()[0];
-  if(f&&!h){S.cur=f.id;show('note');openNote();return}
+  if(f&&!h){if(sorted().some(n=>n.kind==='project')){show('projects');renderPH();return}S.cur=f.id;show('note');openNote();return}
   show('empty');
 }
 function refresh(col){
   if(S.view==='empty'||(S.view==='note'&&!vis(S.notes.get(S.cur)))||(S.view==='canvas'&&!S.canvases.has(S.cv))||(!S.view)){route();return}
-  renderSide();
+  renderSide();if(S.view==='projects'&&col!=='canvases')renderPH();
   if(S.view==='note'&&(col==='notes'||col==='threads'||col==='log'))syncEditor();
   if(S.view==='search'&&col!=='canvases')runSearch();
   if(S.view==='graph'&&(col==='notes'||col==='threads')&&!gd){buildGraph();drawGraph();G.alpha=Math.max(G.alpha,.25);if(!G.touched)G.autofit=1;loop();gCard()}
@@ -1013,7 +1036,7 @@ $('#nc').onclick=$('#e2').onclick=newCanvas;
 $('#vg').onclick=()=>go(S.view==='graph'&&S.cur?'n-'+S.cur:'graph');
 $('#vs').onclick=()=>go('search');
 $('#pg').onclick=()=>go('graph-'+S.cur);
-$('#home').onclick=e=>{e.preventDefault();location.hash='';route()};
+$('#home').onclick=e=>{e.preventDefault();go('projects')};$('#vp').onclick=()=>go('projects');
 addEventListener('hashchange',route);
 new ResizeObserver(()=>{if(S.view==='graph'){G.W=gs.clientWidth;G.H=gs.clientHeight}}).observe($('#main'));
 
@@ -1478,6 +1501,7 @@ async function runCmd(text){
 const TOUR=[
   {t:'Welcome to Rubellite',b:'Your notes, projects and research, linked together and readable by Claude from any chat. This tour takes a minute.'},
   {s:'#q',t:'Search or command',b:'Find any note or create one. Or type a sentence like “new research note in Groundwork about rent caps” and Claude does it. ⌘K jumps here.'},
+  {s:'#vp',t:'Projects home',b:'Every project as a card: its status, threads, research and anything that needs you. Pick one to open it. Rubellite starts here.'},
   {s:'#side',t:'Projects and notes',b:'Projects sit under their fields and open like folders: research, threads and notes. Notes outside projects are listed below.'},
   {s:'#vg',t:'Graph',b:'See how everything connects, grouped by project. Click a dot to focus it. Find connections lets Claude spot links you missed.'},
   {s:'#vs',t:'Search',b:'Full-text search with exact phrases, exclusions and whole words, across the vault or in one project.'},
@@ -1518,9 +1542,10 @@ async function removeSample(h){
 /* ---------- phone: tab bar, actions sheet, text first ---------- */
 const phone=()=>matchMedia('(max-width:760px)').matches;
 function tabsOn(){const ro=$('#right').classList.contains('open')&&!$('#p-c').hidden,so=$('#side').classList.contains('open');
-  const t=ro?'ask':so?'notes':S.view==='graph'?'graph':S.view==='search'?'search':'notes';$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t))}
+  const t=ro?'ask':so?'notes':S.view==='graph'?'graph':S.view==='search'?'search':S.view==='projects'?'projects':'notes';$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t))}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;
-  if(t==='notes'){$('#right').classList.remove('open');$('#side').classList.toggle('open')}
+  if(t==='projects'){closeDrawers();go('projects')}
+  else if(t==='notes'){$('#right').classList.remove('open');$('#side').classList.toggle('open')}
   else if(t==='search'){closeDrawers();go('search');setTimeout(()=>sq?.focus(),120)}
   else if(t==='graph'){closeDrawers();go(S.view==='note'&&cur()?.kind==='project'?'graph-'+S.cur:'graph')}
   else{$('#side').classList.remove('open');tab('c');ascFill();$('#right').classList.toggle('open')}
@@ -1551,6 +1576,27 @@ function foldApply(){for(const id of['tv','pr','pi','pl'])$('#'+id).classList.to
 for(const id of['tv','pr','pi','pl']){$('#'+id).addEventListener('click',e=>{if(!phone()||!e.target.closest('.hd')||e.target.closest('button,select,input,a'))return;FOLD[id]=FOLD[id]?0:1;try{localStorage.setItem('rbl.fold',JSON.stringify(FOLD))}catch(er){}foldApply()},true);
   new MutationObserver(foldApply).observe($('#'+id),{childList:true})}
 matchMedia('(max-width:760px)').addEventListener('change',()=>{foldApply();tabsOn()});foldApply();tabsOn();
+
+/* ---------- projects home ---------- */
+let PHF='';try{PHF=localStorage.getItem('rbl.phf')||''}catch(e){}
+function renderPH(){
+  const all=sorted().filter(n=>n.kind==='project'),q=key($('#ph-q').value||''),srt=$('#ph-s').value;
+  const fl=[...new Set(all.map(n=>n.field||'Unsorted'))].sort();if(PHF&&!fl.includes(PHF))PHF='';
+  $('#ph-n').textContent=all.length||'';
+  $('#ph-c').innerHTML=fl.length>1?[['','All',all.length],...fl.map(f=>[f,f,all.filter(n=>(n.field||'Unsorted')===f).length])].map(([v,l,c])=>`<button role="tab" aria-selected="${PHF===v}" class="${PHF===v?'on':''}" data-phf="${esc(v)}">${esc(l)}<em>${c}</em></button>`).join(''):'';
+  let L=all.filter(n=>(!PHF||(n.field||'Unsorted')===PHF)&&(!q||key(n.title).includes(q)||key(n.body).includes(q)));
+  const act=h=>Math.max(h.updated,...tOf(h.id).map(t=>t.updated),...projNotes(h).map(n=>n.updated));
+  const info=new Map(L.map(h=>{const N=projNotes(h).filter(n=>n!==h),T=tOf(h.id);let issues=0;try{const D=dism();issues=checksFor(h).filter(i=>!D.has(h.id+'|'+i.k)&&i.sev!=='low').length}catch(e){}
+    return[h.id,{last:act(h),T:T.length,R:N.filter(n=>n.kind==='research').length,N:N.filter(n=>n.kind!=='research'&&!S.threads.has(n.id)).length,issues,pend:logOf(h.id).filter(e=>e.status!=='approved').length}]}));
+  L.sort(srt==='name'?(a,b)=>a.title.localeCompare(b.title):srt==='active'?(a,b)=>info.get(b.id).T-info.get(a.id).T||info.get(b.id).last-info.get(a.id).last:(a,b)=>info.get(b.id).last-info.get(a.id).last);
+  const status=h=>(h.body.split('\n').map(l=>l.replace(/^\s*(#+|[-*+]|\d+\.|>)\s*/,'').replace(/\[\[([^\]|#]+)[^\]]*\]\]/g,'$1').replace(/[*_`]/g,'').trim()).find(l=>l&&!/^project:/i.test(l))||'No status yet').slice(0,220);
+  $('#ph-g').innerHTML=L.length?L.map(h=>{const x=info.get(h.id);return`<button class="pc" data-n="${esc(h.id)}"><div class="pt"><h3>${esc(h.title)}</h3>${h.hidden?'<span class="lk">Encrypted</span>':''}</div><span class="fd">${esc(h.field||'Unsorted')}</span><p>${esc(status(h))}</p><div class="ps"><span><b>${x.T}</b> thread${x.T===1?'':'s'}</span><span><b>${x.R}</b> research</span><span><b>${x.N}</b> note${x.N===1?'':'s'}</span><span>${ago(x.last)==='now'?'edited now':'edited '+ago(x.last)+' ago'}</span>${x.issues?`<span class="w">${x.issues} to check</span>`:''}${x.pend?`<span class="w">${x.pend} log to review</span>`:''}</div></button>`}).join('')
+    :`<div class="phe">${all.length?'No project matches.':'No projects yet. Make one with <b>+ New project</b>, or turn any note into a project.'}</div>`;
+}
+$('#ph-g').addEventListener('click',e=>{const c=e.target.closest('[data-n]');if(c)go('n-'+c.dataset.n)});
+$('#ph-c').addEventListener('click',e=>{const b=e.target.closest('[data-phf]');if(!b)return;PHF=b.dataset.phf;try{localStorage.setItem('rbl.phf',PHF)}catch(er){}renderPH()});
+$('#ph-q').addEventListener('input',renderPH);$('#ph-s').addEventListener('change',renderPH);
+$('#ph-new').onclick=()=>$('#np').click();
 
 /* ---------- research inside the project ---------- */
 function researchOf(h){return vn().filter(n=>n.kind==='research'&&hubFor(n)===h).sort((a,b)=>b.updated-a.updated)}
