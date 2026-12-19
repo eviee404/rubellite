@@ -167,10 +167,15 @@ claude-header{display:flex;align-items:center;gap:10px;height:56px;padding:0 14p
 .tb .tc{padding:10px}.tb .tc .ty{display:none}.tb .tc p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .seg{display:inline-flex;border:1px solid var(--ln);border-radius:6px;overflow:hidden}
 .seg button{height:34px;padding:0 12px;font-size:13px;font-weight:600;color:var(--mut)}.seg button.on{background:var(--p3);color:#fff}
-#ti{width:100%;background:none;border:0;font:800 clamp(32px,4.4vw,48px)/1.05 var(--h);font-stretch:75%;letter-spacing:-.01em;padding:0;margin:0 0 22px;outline:0}
+#ti{display:block;resize:none;overflow:hidden;color:inherit;width:100%;background:none;border:0;font:800 clamp(32px,4.4vw,48px)/1.05 var(--h);font-stretch:75%;letter-spacing:-.01em;padding:0;margin:0 0 22px;outline:0}
 #ti::placeholder{color:var(--dim)}
 #ed{width:100%;min-height:50vh;background:none;border:0;outline:0;resize:none;font:17px/1.7 var(--f);color:#dfe2e6;padding:0;overflow:hidden;tab-size:2}
 #ed::placeholder{color:var(--dim)}
+#fmt{position:sticky;top:0;z-index:4;display:flex;gap:4px;overflow-x:auto;padding:8px 0;margin:-8px 0 12px;background:var(--bg);border-bottom:1px solid var(--ln);scrollbar-width:none}
+#fmt[hidden]{display:none}#fmt button{flex:none;min-width:40px;height:36px;padding:0 10px;border-radius:6px;background:var(--p2);border:1px solid var(--ln);color:var(--ink);font-size:15px}
+#fmt button:active{background:var(--p3)}#fmt .dn{margin-left:auto;position:sticky;right:0;box-shadow:-10px 0 10px var(--bg);background:#ff2b3a;border-color:#ff2b3a;color:#07080a;font-weight:600}
+#rd{cursor:text}#rd input[type=checkbox]{accent-color:#ff2b3a;width:17px;height:17px;vertical-align:-3px;cursor:pointer}
+@media(max-width:760px){#ti{font-size:30px;line-height:1.1;margin-bottom:16px}.md,#ed{font-size:16px}}
 .md{font-size:17px;line-height:1.7;color:#dfe2e6;overflow-wrap:anywhere}
 .md h1,.md h2,.md h3,.md h4{font-family:var(--h);font-stretch:80%;color:#fff;line-height:1.1;margin:1.4em 0 .5em}
 .md h1{font-size:34px;font-weight:800}.md h2{font-size:26px;font-weight:750}.md h3{font-size:21px;font-weight:700}.md h4{font-size:18px}
@@ -264,8 +269,9 @@ body.focus #app{grid-template-columns:1fr!important}body.focus .nw{max-width:680
     <div id="pr" hidden></div>
     <div id="pi" hidden></div>
     <div id="pl" hidden></div>
-    <input id="ti" placeholder="Untitled" spellcheck="false" autocomplete="off">
+    <textarea id="ti" rows="1" placeholder="Untitled" spellcheck="false" autocomplete="off"></textarea>
     <textarea id="tbr" hidden placeholder="Living brief: state, decisions, key facts and open questions. Other chats in this project read it to stay consistent."></textarea>
+    <div id="fmt" hidden role="toolbar" aria-label="Formatting"><button data-f="b" aria-label="Bold"><b>B</b></button><button data-f="i" aria-label="Italic"><i>I</i></button><button data-f="h" aria-label="Heading">H</button><button data-f="ul" aria-label="Bullet list">•</button><button data-f="ol" aria-label="Numbered list">1.</button><button data-f="todo" aria-label="To-do">☐</button><button data-f="q" aria-label="Quote">❝</button><button data-f="wl" aria-label="Link a note">[[ ]]</button><button data-f="c" aria-label="Code">&lt;/&gt;</button><button data-f="done" class="dn">Done</button></div>
     <textarea id="ed" placeholder="Start writing. Type [[ to link a note." spellcheck="true"></textarea>
     <div id="rd" class="md" hidden></div>
   </div>
@@ -596,12 +602,12 @@ function refresh(col){
 const ti=$('#ti'),ed=$('#ed'),rd=$('#rd');
 const cur=()=>S.notes.get(S.cur);
 function grow(){ed.style.height='auto';ed.style.height=ed.scrollHeight+'px'}
-function setMode(m){S.mode=m;try{localStorage.setItem('vault.mode',m)}catch(e){}$('#m-e').classList.toggle('on',m==='edit');$('#m-r').classList.toggle('on',m==='read');ed.hidden=m!=='edit';rd.hidden=m==='edit';if(m==='read'){rd.innerHTML=md(cur()?.body||'');hydrate(rd)}else grow()}
+function setMode(m){S.mode=m;$('#fmt').hidden=m!=='edit';$('#m-e').classList.toggle('on',m==='edit');$('#m-r').classList.toggle('on',m==='read');ed.hidden=m!=='edit';rd.hidden=m==='edit';if(m==='read'){rd.innerHTML=md(cur()?.body||'');hydrate(rd);rdBoxes()}else grow()}
 function openNote(){
   const n=cur();if(!n)return;
   ti.value=n.title==='Untitled'&&!n.body?'':n.title;ed.value=n.body;
   $('#meta').textContent='Edited '+ago(n.updated)+(n.updated&&ago(n.updated)!=='now'?' ago':'');
-  setMode(n.body?S.mode:'edit');$('#v-note').scrollTop=0;bar();
+  setMode(n.body?'read':'edit');$('#v-note').scrollTop=0;bar();tiGrow();
   if(!n.body&&(n.title==='Untitled'))setTimeout(()=>ti.focus(),30);
 }
 function syncEditor(){
@@ -616,7 +622,31 @@ let oldT='';
 ti.addEventListener('focus',()=>{oldT=cur()?.title||''});
 ti.addEventListener('input',()=>{const n=cur();if(!n)return;n.title=ti.value.trim()||'Untitled';n.updated=Date.now();save('notes',n.id);const t=S.threads.get(n.id);if(t){t.title=n.title;t.updated=n.updated;save('threads',t.id)}renderSide()});
 ti.addEventListener('blur',()=>{const n=cur();if(!n)return;const d=[...S.notes.values()].find(o=>o!==n&&key(o.title)===key(n.title));if(d)toast('Another note is already called “'+n.title+'”');else rename(n,oldT);renderRight()});
-ti.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ed.focus()}});
+ti.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();setMode('edit');ed.focus()}});
+function tiGrow(){ti.style.height='auto';ti.style.height=ti.scrollHeight+'px'}
+ti.addEventListener('input',()=>{if(/\n/.test(ti.value))ti.value=ti.value.replace(/\s*\n\s*/g,' ');tiGrow()});addEventListener('resize',tiGrow);
+/* read view: tap the text to edit it there, tick to-dos in place */
+function rdBoxes(){rd.querySelectorAll('input[type=checkbox]').forEach((b,i)=>{b.disabled=false;b.dataset.i=i;b.setAttribute('aria-label','To-do')})}
+rd.addEventListener('click',e=>{
+  const n=cur();if(!n)return;const cb=e.target.closest('input[type=checkbox]');
+  if(cb){let k=-1;n.body=n.body.replace(/^(\s*(?:[-*+]|\d+\.)\s+)\[([ xX])\]/gm,(m,a,v)=>++k===+cb.dataset.i?a+(v===' '?'[x]':'[ ]'):m);n.updated=Date.now();ed.value=n.body;save('notes',n.id);return}
+  if(e.target.closest('a,button,summary,.chartb,.merm,img,input')||getSelection().toString())return;
+  const el=e.target.closest('p,li,h1,h2,h3,h4,h5,blockquote,td,th,pre')||e.target,words=(el.textContent||'').split(/\s+/).filter(w=>w.length>2).slice(0,5).map(reEsc);
+  setMode('edit');let i=n.body.length;
+  if(words.length){const m=new RegExp(words.join('[^\\n]{0,20}?')).exec(n.body);if(m)i=m.index}
+  ed.focus({preventScroll:true});ed.setSelectionRange(i,i);
+  const v=$('#v-note'),before=n.body.slice(0,i).split('\n').length,all=n.body.split('\n').length;v.scrollTop=Math.max(0,ed.offsetTop+ed.scrollHeight*before/Math.max(all,1)-140)});
+/* formatting toolbar */
+$('#fmt').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('#fmt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;if(f==='done'){setMode('read');return}
+  const v=ed.value,a=ed.selectionStart,z=ed.selectionEnd,sel=v.slice(a,z);ed.focus();
+  const put=(t,s0,s1)=>{ed.setSelectionRange(a,z);if(!document.execCommand('insertText',false,t)){ed.setRangeText(t,a,z,'end');ed.dispatchEvent(new Event('input'))}ed.setSelectionRange(a+s0,a+s1)};
+  const wrap=(l,r=l)=>sel.startsWith(l)&&sel.endsWith(r)&&sel.length>=l.length+r.length?put(sel.slice(l.length,sel.length-r.length),0,sel.length-l.length-r.length):put(l+sel+r,l.length,l.length+sel.length);
+  if(f==='b')return wrap('**');if(f==='i')return wrap('*');if(f==='c')return wrap('`');if(f==='wl')return wrap('[[',']]');
+  const ls=v.lastIndexOf('\n',a-1)+1,le=(v.indexOf('\n',z)+1||v.length+1)-1,lines=v.slice(ls,le).split('\n');
+  const pre={h:'## ',ul:'- ',ol:'1. ',todo:'- [ ] ',q:'> '}[f],strip=l=>l.replace(/^(#{1,6} |- \[[ xX]\] |[-*+] |\d+\. |> )/,'');
+  const on=lines.every(l=>l.startsWith(pre)),out=lines.map((l,i)=>on?l.slice(pre.length):(f==='ol'?(i+1)+'. ':pre)+strip(l)).join('\n');
+  ed.setSelectionRange(ls,le);if(!document.execCommand('insertText',false,out)){ed.setRangeText(out,ls,le,'end');ed.dispatchEvent(new Event('input'))}ed.setSelectionRange(ls+out.length,ls+out.length);grow()});
 $('#m-e').onclick=()=>setMode('edit');$('#m-r').onclick=()=>setMode('read');
 $('#dn').onclick=async()=>{const n=cur();if(!n)return;if(await ask2('Delete “'+n.title+'”?','This removes the note from your vault. Links to it will show as unwritten.','Delete')){if(S.locks.has(n.id)){S.locks.delete(n.id);if(db)try{await db.doc('settings/lock-'+n.id).delete()}catch(e){}}if(S.threads.has(n.id))await remove('threads',n.id);await remove('notes',n.id);S.cur=null;location.hash='';route();toast('Deleted')}};
 document.addEventListener('click',e=>{const a=e.target.closest('a.wl');if(a){e.preventDefault();openTitle(a.dataset.t)}});
