@@ -89,8 +89,8 @@ claude-header{display:flex;align-items:center;gap:10px;height:56px;padding:0 14p
 .li small{float:right;color:var(--dim);font-size:13px;margin-left:8px}
 #ns,#ps{margin-bottom:18px}
 .pf{display:flex;align-items:center}.pf .li{flex:1;min-width:0}
-.tg{flex:none;width:20px;height:28px;display:grid;place-items:center;color:var(--dim);border-radius:4px}.tg:hover{color:var(--ink);background:var(--p2)}
-.tg svg{width:10px;height:10px;transition:transform .15s}.tg.o svg{transform:rotate(90deg)}
+.ptg{flex:none;width:20px;height:28px;display:grid;place-items:center;color:var(--dim);border-radius:4px}.ptg:hover{color:var(--ink);background:var(--p2)}
+.ptg svg{width:10px;height:10px;transition:transform .15s}.ptg.o svg{transform:rotate(90deg)}
 .pk{margin:0 0 6px 20px;border-left:1px solid var(--ln);padding-left:4px}
 .psg{padding:6px 10px 2px;font-size:12px;color:var(--dim);font-weight:600}.psg b{font-weight:500}
 .li.sub{font-size:13.5px;padding:5px 10px}
@@ -216,6 +216,30 @@ body.focus #app{grid-template-columns:1fr!important}body.focus .nw{max-width:680
 #fwc{position:fixed;left:20px;bottom:16px;color:var(--dim);font-size:13px;display:none;z-index:5}body.focus #fwc{display:block}
 #fst{position:fixed;right:20px;top:20vh;width:250px;max-height:60vh;overflow:auto;font-size:13px;color:var(--mut);border-left:2px solid #ff2b3a55;padding:4px 0 4px 14px;display:none}body.focus #fst{display:block}
 #fst h5{margin:0 0 6px;color:var(--ink);font:700 13px var(--f)}@media(max-width:1100px){#fst{display:none!important}}
+#tabs,#more{display:none}
+@media(max-width:760px){
+#mb,#vs,#vg,#rb{display:none!important}#q{min-width:0}
+#app{height:calc(100% - 56px - 62px - env(safe-area-inset-bottom))}#side,#right{bottom:calc(62px + env(safe-area-inset-bottom))}
+#tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;height:calc(62px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--p1);border-top:1px solid var(--ln)}
+#tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);font-size:11px;font-weight:600}
+#tabs svg{width:24px;height:24px}#tabs button.on{color:#fff}#tabs button.on svg{color:#ff2b3a}
+#more{display:inline-flex;font-size:20px;letter-spacing:1px;padding:0 14px}
+.nb>.btn:not(#more),#nbar,#pa>.btn,#sty{display:none!important}
+.nb{margin-bottom:14px}.nb .meta{font-size:12px}
+.nw{display:flex;flex-direction:column;padding-bottom:40px}
+.nb{order:0}#ti{order:1}#tbar{order:2}#tbr{order:3}#fmt{order:4}#ed,#rd{order:5}#pa{order:6;margin:28px 0 6px}#tv{order:7}#pr{order:8}#pi{order:9}#pl{order:10}
+#tv,#pr,#pi,#pl{margin:0;border-top:1px solid var(--ln);padding:14px 0}
+#tv>.hd,#pr>.hd,#pi>.hd,#pl>.hd{cursor:pointer;margin-bottom:12px}
+#tv>.hd h2::after,#pr>.hd h2::after,#pi>.hd h2::after,#pl>.hd h2::after{content:"";display:inline-block;width:8px;height:8px;margin-left:10px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg) translateY(-4px);transition:transform .15s}
+.fold>.hd{margin-bottom:0!important}.fold>.hd h2::after{transform:rotate(-45deg)!important}.fold>:not(.hd){display:none!important}.fold>.hd>:not(h2):not(.pend){display:none!important}
+#sheet{position:fixed;inset:0;z-index:60}#sheet[hidden]{display:none}#sheet .sb{position:absolute;inset:0;background:#000a}
+#sheet .sp{position:absolute;left:0;right:0;bottom:0;max-height:78vh;overflow:auto;background:var(--p2);border-top:1px solid var(--ln);border-radius:16px 16px 0 0;padding:8px 12px calc(16px + env(safe-area-inset-bottom))}
+#sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--ln);margin:4px auto 10px}
+#sheet h5{margin:14px 8px 6px;color:var(--dim);font:600 12px var(--f)}
+#sheet .si{display:flex;align-items:center;width:100%;min-height:48px;padding:0 12px;border-radius:8px;font-size:16px;color:var(--ink);text-align:left}#sheet .si:active{background:var(--p3)}
+#sheet .si.red{color:#ff6b75}#sheet select{margin-left:auto;height:36px;background:var(--p1);border:1px solid var(--ln);border-radius:6px;color:var(--ink);padding:0 8px;font-size:15px}
+#sheet .tk{margin:10px 12px 0;color:var(--dim);font-size:13px}
+}
 #tour{position:fixed;inset:0;z-index:90;display:none}#tour.open{display:block}
 #tour .hole{position:absolute;border:2px solid #ff2b3a;border-radius:8px;box-shadow:0 0 0 9999px #000000c4;transition:all .25s;pointer-events:none}
 #tour .tc{position:absolute;width:min(340px,calc(100vw - 32px));background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:18px 18px 14px;box-shadow:0 20px 50px #000a}
@@ -260,7 +284,7 @@ body.focus #app{grid-template-columns:1fr!important}body.focus .nw{max-width:680
       <button class="btn" id="img" title="Insert an image">Image</button><input type="file" id="imgf" accept="image/*" hidden>
       <div class="seg"><button id="m-e" class="on">Edit</button><button id="m-r">Read</button></div>
       <button class="btn" id="fo" title="Focus mode (Esc to leave)">Focus</button><button class="btn" id="sty" hidden title="Study these flashcards">Study</button>
-      <button class="btn" id="dn" title="Delete note">Delete</button>
+      <button class="btn" id="dn" title="Delete note">Delete</button><button class="btn" id="more" aria-label="More actions">⋯</button>
     </div>
     <div id="nbar"><button class="btn" id="pj" title="Track this note as a project">Make project</button><select id="fd" aria-label="Field" hidden></select><button class="btn" id="hd" title="Encrypt with its own password">Encrypt</button><button class="btn" id="pg" hidden>Project graph</button></div>
     <div id="tbar" hidden><select id="tty" aria-label="Thread type"></select><a id="tch" target="_blank" rel="noopener" hidden>Open chat ↗</a><button class="btn" id="tup">Project</button></div>
@@ -420,6 +444,8 @@ body.focus #app{grid-template-columns:1fr!important}body.focus .nw{max-width:680
 #toast.open{display:block}
 </style>
 <div id="dlg"><div class="dl" id="dlb"></div></div>
+<nav id="tabs" aria-label="Sections"><button data-tab="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span>Notes</span></button><button data-tab="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search</span></button><button data-tab="graph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="6" r="2"/><circle cx="13" cy="18" r="3"/><path d="m8 9 3.6 6.4M8.4 6.6l7.6-.4M17 8l-2.6 7.4"/></svg><span>Graph</span></button><button data-tab="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6"/></svg><span>Ask</span></button></nav>
+<div id="sheet" hidden><div class="sb"></div><div class="sp" role="dialog" aria-label="Note actions"></div></div>
 <div id="ov"></div><div id="tour"></div><div id="fwc"></div><div id="fst"></div>
 <div id="toast" role="status"></div>
 
@@ -563,7 +589,7 @@ function renderSide(){
   const c=cur(),ct=c&&S.threads.get(c.id),ch=c&&(c.kind==='project'?c:ct?S.notes.get(ct.project):hubFor(c));if(ch&&S.view==='note'&&!S.pf.has('x'+ch.id))S.pf.add(ch.id);
   const sub=(n,h)=>`<button class="li sub${S.view==='note'&&S.cur===n.id?' on':''}" data-n="${esc(n.id)}"><small>${ago(n.updated)}</small>${esc((n.title||'Untitled').replace(h.title+' · ',''))}</button>`;
   const folder=h=>{const m=mem.get(h.id),o=S.pf.has(h.id),cnt=m?m.r.length+m.t.length+m.n.length:0;
-    return`<div class="pf"><button class="tg${o?' o':''}" data-tg="${esc(h.id)}" aria-label="${o?'Collapse':'Expand'} ${esc(h.title)}" aria-expanded="${o}"${cnt?'':' style="visibility:hidden"'}><svg viewBox="0 0 10 10"><path d="M3 1.5 7 5l-4 3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>${item(h)}</div>`+
+    return`<div class="pf"><button class="ptg${o?' o':''}" data-tg="${esc(h.id)}" aria-label="${o?'Collapse':'Expand'} ${esc(h.title)}" aria-expanded="${o}"${cnt?'':' style="visibility:hidden"'}><svg viewBox="0 0 10 10"><path d="M3 1.5 7 5l-4 3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>${item(h)}</div>`+
     (o&&m?`<div class="pk">${[['Research','r'],['Threads','t'],['Notes','n']].map(([l,k])=>m[k].length?`<div class="psg">${l} <b>${m[k].length}</b></div>`+m[k].map(n=>sub(n,h)).join(''):'').join('')}</div>`:'')};
   const fl=[...new Set([...fields(),...pj.map(n=>n.field||'Unsorted')])];
   $('#ps').innerHTML=pj.length?fl.map(f=>{const g=pj.filter(n=>(n.field||'Unsorted')===f);return g.length?`<div class="fg">${esc(f)}<b>${g.length}</b></div>`+g.map(folder).join(''):''}).join(''):'<div class="none">No projects yet</div>';
@@ -1489,6 +1515,43 @@ async function removeSample(h){
   const N=projNotes(h);for(const t of tOf(h.id))await remove('threads',t.id);for(const e of logOf(h.id))await remove('log',e.id);for(const n of N)if(n!==h)await remove('notes',n.id);
   const ps=byTitle('Plot map sketch');if(ps&&linksOf(ps.body).some(x=>key(x)===key(SAMPLE)))await remove('notes',ps.id);await remove('notes',h.id);S.cur=null;location.hash='';route();toast('Sample removed')}
 
+/* ---------- phone: tab bar, actions sheet, text first ---------- */
+const phone=()=>matchMedia('(max-width:760px)').matches;
+function tabsOn(){const ro=$('#right').classList.contains('open')&&!$('#p-c').hidden,so=$('#side').classList.contains('open');
+  const t=ro?'ask':so?'notes':S.view==='graph'?'graph':S.view==='search'?'search':'notes';$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t))}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;
+  if(t==='notes'){$('#right').classList.remove('open');$('#side').classList.toggle('open')}
+  else if(t==='search'){closeDrawers();go('search');setTimeout(()=>sq?.focus(),120)}
+  else if(t==='graph'){closeDrawers();go(S.view==='note'&&cur()?.kind==='project'?'graph-'+S.cur:'graph')}
+  else{$('#side').classList.remove('open');tab('c');ascFill();$('#right').classList.toggle('open')}
+  setTimeout(tabsOn,30)});
+new MutationObserver(tabsOn).observe($('#side'),{attributes:true,attributeFilter:['class']});new MutationObserver(tabsOn).observe($('#right'),{attributes:true,attributeFilter:['class']});
+addEventListener('hashchange',()=>setTimeout(tabsOn,30));
+function sheetOpen(){
+  const n=cur();if(!n)return;const sp=$('#sheet .sp'),p=n.kind==='project',vis=b=>b&&!b.hidden,items=[];
+  const it=(label,fn,cls='')=>{items.push({label,fn,cls})};
+  let h='<div class="grab"></div>';
+  const sec=(title,list)=>{if(!list.length)return;h+=`<h5>${esc(title)}</h5>`+list.map(x=>{const i=items.push(x)-1;return`<button class="si ${x.cls||''}" data-si="${i}">${esc(x.label)}</button>`}).join('')};
+  const pa=k=>()=>$(`#pa [data-pa="${k}"]`)?.click();
+  if(p)sec('Project tools',[{label:'Pitch brief',fn:pa('pitch')},{label:'Share as PDF',fn:pa('share')},{label:'Mind map',fn:pa('map')},{label:'Flashcards',fn:pa('cards')},{label:'Find connections',fn:pa('cnx')},{label:'Project graph',fn:()=>$('#pg').click()},...(n.title===SAMPLE?[{label:'Remove sample',fn:pa('rmsample'),cls:'red'}]:[])]);
+  const note=[];if(vis($('#sty')))note.push({label:'Study flashcards',fn:()=>$('#sty').click()});note.push({label:'Focus mode',fn:()=>$('#fo').click()},{label:'Insert an image',fn:()=>$('#img').click()});
+  if(!p)note.push({label:'Make this a project',fn:()=>$('#pj').click()});
+  sec('Note',note);
+  const sv=[];if(vis($('#hd')))sv.push({label:$('#hd').textContent==='Encrypt'?'Encrypt with a password':$('#hd').textContent==='Encrypted'?'Encryption: lock, password, AI access':$('#hd').textContent,fn:()=>$('#hd').click()});
+  sv.push({label:'Delete note',fn:()=>$('#dn').click(),cls:'red'});sec('Privacy',sv);
+  if(p){h=h.replace('<h5>Project tools</h5>','<h5>Project tools</h5><div class="si">Field'+$('#fd').outerHTML.replace('id="fd"','id="sh-fd"').replace(' hidden','')+'</div>');const tk=$('#pa .tk');if(tk)h+=`<div class="tk">${tk.innerHTML}</div>`}
+  sp.innerHTML=h;$('#sheet').hidden=false;
+  const sf=$('#sh-fd');if(sf){sf.value=$('#fd').value;sf.onchange=()=>{$('#fd').value=sf.value;$('#fd').dispatchEvent(new Event('change'));sheetClose()}}
+  sp.onclick=e=>{const b=e.target.closest('[data-si]');if(!b)return;const x=items[+b.dataset.si];sheetClose();setTimeout(()=>x.fn(),60)}}
+function sheetClose(){$('#sheet').hidden=true}
+$('#more').onclick=sheetOpen;$('#sheet .sb').onclick=sheetClose;
+// sections fold on the phone; each remembers its state
+const FOLD=(()=>{try{return JSON.parse(localStorage.getItem('rbl.fold')||'{"tv":1,"pr":1,"pi":1,"pl":1}')}catch(e){return{tv:1,pr:1,pi:1,pl:1}}})();
+function foldApply(){for(const id of['tv','pr','pi','pl'])$('#'+id).classList.toggle('fold',phone()&&!!FOLD[id])}
+for(const id of['tv','pr','pi','pl']){$('#'+id).addEventListener('click',e=>{if(!phone()||!e.target.closest('.hd')||e.target.closest('button,select,input,a'))return;FOLD[id]=FOLD[id]?0:1;try{localStorage.setItem('rbl.fold',JSON.stringify(FOLD))}catch(er){}foldApply()},true);
+  new MutationObserver(foldApply).observe($('#'+id),{childList:true})}
+matchMedia('(max-width:760px)').addEventListener('change',()=>{foldApply();tabsOn()});foldApply();tabsOn();
+
 /* ---------- research inside the project ---------- */
 function researchOf(h){return vn().filter(n=>n.kind==='research'&&hubFor(n)===h).sort((a,b)=>b.updated-a.updated)}
 function sourcesOf(h,R){const out=new Map(),addU=(u,label,from)=>{u=u.replace(/[).,;]+$/,'');if(!/^https:\/\/[^\s<>"]+$/.test(u))return;const k=u.replace(/\/$/,'').toLowerCase();const x=out.get(k)||{u,label:'',from:new Set()};if(label&&!x.label)x.label=label;if(from)x.from.add(from);out.set(k,x)};
@@ -1873,7 +1936,7 @@ async function runAsk(prompt,extra){
   $('#a4').hidden=true;
 }
 $('#a1').onclick=()=>{const t=aq.value.trim();if(!t)return aq.focus();runAsk(t)};
-function ascFill(){const sel=$('#asc'),c=cur(),ch=c&&(c.kind==='project'?c:S.threads.get(c.id)?S.notes.get(S.threads.get(c.id).project):hubFor(c)),v=sel.value;sel.innerHTML='<option value="">Ask in: whole vault</option>'+sorted().filter(n=>n.kind==='project').map(n=>`<option value="${esc(n.id)}">Ask in: ${esc(n.title)}</option>`).join('');sel.value=S.notes.has(v)&&vis(S.notes.get(v))?v:(ch&&vis(ch)?ch.id:'')}
+function ascFill(){const sel=$('#asc');if(!sel)return;const c=cur(),ch=c&&(c.kind==='project'?c:S.threads.get(c.id)?S.notes.get(S.threads.get(c.id).project):hubFor(c)),v=sel.value;sel.innerHTML='<option value="">Ask in: whole vault</option>'+sorted().filter(n=>n.kind==='project').map(n=>`<option value="${esc(n.id)}">Ask in: ${esc(n.title)}</option>`).join('');sel.value=S.notes.has(v)&&vis(S.notes.get(v))?v:(ch&&vis(ch)?ch.id:'')}
 $('#t-c').addEventListener('click',ascFill);
 $('#a2').onclick=()=>{const t=aq.value.trim();if(!t){toast('Paste the text to turn into notes first');return aq.focus()}
   runAsk(t,'Task: turn the text in the request into atomic, well-titled notes. First call list_notes to reuse existing titles. Create one note per distinct idea, decision or entity with create_note, link them to each other and to existing notes with [[wikilinks]], and append to existing notes instead of duplicating them. Finish with a short list of what you created or changed.')};
