@@ -72,6 +72,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:56px;padding:0 14p
   <div id="st"><i></i><span>Connecting</span></div>
   <button class="btn" id="vs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><span class="hl">Search</span></button>
   <button class="btn" id="vg"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="3.5" cy="4" r="2"/><circle cx="12.5" cy="3.5" r="1.5"/><circle cx="9" cy="12" r="2.5"/><path d="M5.3 5 7.6 10M5.4 3.9l5.6-.3M11.9 5l-2 4.6"/></svg><span class="hl">Graph</span></button>
+  <button class="btn" id="hp" title="Take the tour" aria-label="Take the tour">?</button>
   <button class="btn" id="rb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2" width="13" height="12" rx="1.5"/><path d="M10 2v12"/></svg><span class="hl">Panel</span></button>
   <button class="btn" id="inst" hidden>Install app</button>
 </claude-header>
@@ -189,6 +190,33 @@ claude-header{display:flex;align-items:center;gap:10px;height:56px;padding:0 14p
 .chartb svg text{fill:#8b919a;font:12px var(--f)}.ct2{font:800 18px/1.2 var(--h);font-stretch:80%;color:#fff;margin:0 0 8px}
 .lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:6px}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
 .merm svg{max-width:100%;height:auto}
+#pa{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 26px}
+#pa .tk{flex-basis:100%;color:var(--dim);font-size:13px;margin-top:2px}#pa .tk b{color:var(--ink);font-weight:600}
+#asc{width:100%;height:34px;margin-bottom:8px;background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:0 8px;font-size:13px;color:var(--ink)}
+.srcs{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--dim)}.srcs a{color:var(--ink);background:var(--p3);border-radius:4px;padding:2px 7px;text-decoration:none}
+#gs line.sug{stroke:#ff2b3a;stroke-dasharray:5 5;stroke-width:1.4;opacity:.85}
+.cnx{border:1px solid var(--ln);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:13px;color:var(--mut)}.cnx b{color:var(--ink);font-weight:600}.cnx .row{display:flex;gap:6px;margin-top:8px}.cnx .btn{height:30px;font-size:13px;padding:0 10px}
+#ov{position:fixed;inset:0;z-index:70;background:#000d;overflow:auto;display:none}#ov.open{display:block}
+#ov .ob{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;padding:12px 16px;background:var(--p1);border-bottom:1px solid var(--ln)}#ov .ob h4{margin:0 auto 0 0;font:700 15px var(--f);color:var(--ink)}
+.page{max-width:800px;margin:28px auto 60px;padding:56px 64px;border-radius:6px;font:15px/1.6 var(--f)}
+.page.dark{background:#07080a;color:#eceef1;border:1px solid #23272e}.page.white{background:#fff;color:#14161a}
+.page .ph{display:flex;align-items:center;gap:12px;margin-bottom:28px;font-size:12px;letter-spacing:.04em;opacity:.7}.page .ph svg{width:34px;height:34px}
+.page h1{font:800 34px/1.1 var(--h);font-stretch:80%;margin:0 0 10px}.page h2{font:700 19px/1.25 var(--f);margin:28px 0 8px;color:#ff2b3a}.page.white h2{color:#c8102e}
+.page h3{font:700 16px var(--f);margin:18px 0 6px}.page a{color:inherit}.page ul{padding-left:20px}.page table{border-collapse:collapse}.page td,.page th{border:1px solid #8884;padding:4px 8px}
+.card{max-width:560px;margin:10vh auto;background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:32px;text-align:center}
+.card .cq{font:700 22px/1.35 var(--f);color:#fff;min-height:90px;display:grid;place-items:center}.card .ca{margin-top:18px;padding-top:18px;border-top:1px solid var(--ln);color:var(--mut);font-size:16px;line-height:1.5}
+.card .cr{display:flex;gap:8px;justify-content:center;margin-top:24px}.card small{display:block;color:var(--dim);margin-bottom:14px}
+body.focus #side,body.focus #right,body.focus claude-header,body.focus .nb,body.focus #nbar,body.focus #tbar,body.focus #pa,body.focus #tv,body.focus #pr,body.focus #pi,body.focus #pl,body.focus #tbr{display:none!important}
+body.focus #app{grid-template-columns:1fr!important}body.focus .nw{max-width:680px;padding-top:9vh}
+#fwc{position:fixed;left:20px;bottom:16px;color:var(--dim);font-size:13px;display:none;z-index:5}body.focus #fwc{display:block}
+#fst{position:fixed;right:20px;top:20vh;width:250px;max-height:60vh;overflow:auto;font-size:13px;color:var(--mut);border-left:2px solid #ff2b3a55;padding:4px 0 4px 14px;display:none}body.focus #fst{display:block}
+#fst h5{margin:0 0 6px;color:var(--ink);font:700 13px var(--f)}@media(max-width:1100px){#fst{display:none!important}}
+#tour{position:fixed;inset:0;z-index:90;display:none}#tour.open{display:block}
+#tour .hole{position:absolute;border:2px solid #ff2b3a;border-radius:8px;box-shadow:0 0 0 9999px #000000c4;transition:all .25s;pointer-events:none}
+#tour .tc{position:absolute;width:min(340px,calc(100vw - 32px));background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:18px 18px 14px;box-shadow:0 20px 50px #000a}
+#tour .tc h4{margin:0 0 6px;font:800 20px var(--h);font-stretch:80%;color:#fff}#tour .tc p{margin:0;color:var(--mut);font-size:14px;line-height:1.5}
+#tour .tr{display:flex;gap:6px;align-items:center;margin-top:16px}#tour .tr span{margin-right:auto;color:var(--dim);font-size:12px}
+@media print{body>*:not(#ov){display:none!important}#ov{position:static;background:none;display:block!important;overflow:visible}#ov .ob{display:none}.page{margin:0;max-width:none;border:0;border-radius:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 #pi{margin:0 0 30px}#pi .hd{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 #pi h2{font:800 26px/1 var(--h);font-stretch:78%;margin:0}#pi .hd .btn{margin-left:auto}
 #pi .iss{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;margin-bottom:6px}
@@ -226,10 +254,12 @@ claude-header{display:flex;align-items:center;gap:10px;height:56px;padding:0 14p
       <span class="meta" id="meta"></span>
       <button class="btn" id="img" title="Insert an image">Image</button><input type="file" id="imgf" accept="image/*" hidden>
       <div class="seg"><button id="m-e" class="on">Edit</button><button id="m-r">Read</button></div>
+      <button class="btn" id="fo" title="Focus mode (Esc to leave)">Focus</button><button class="btn" id="sty" hidden title="Study these flashcards">Study</button>
       <button class="btn" id="dn" title="Delete note">Delete</button>
     </div>
     <div id="nbar"><button class="btn" id="pj" title="Track this note as a project">Make project</button><select id="fd" aria-label="Field" hidden></select><button class="btn" id="hd" title="Encrypt with its own password">Encrypt</button><button class="btn" id="pg" hidden>Project graph</button></div>
     <div id="tbar" hidden><select id="tty" aria-label="Thread type"></select><a id="tch" target="_blank" rel="noopener" hidden>Open chat ↗</a><button class="btn" id="tup">Project</button></div>
+    <div id="pa" hidden></div>
     <div id="tv" hidden></div>
     <div id="pr" hidden></div>
     <div id="pi" hidden></div>
@@ -272,7 +302,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:56px;padding:0 14p
 </style>
 <section class="view" id="v-graph">
   <svg id="gs"><g id="gg"></g></svg>
-  <div class="gt"><h2>Graph</h2><select id="g-sc" class="btn" aria-label="Graph scope"></select><label class="chk"><input type="checkbox" id="g-th" checked>Threads</label><label class="chk"><input type="checkbox" id="g-rs" checked>Research</label><label class="chk"><input type="checkbox" id="g-orph" checked>Orphans</label><label class="chk"><input type="checkbox" id="g-un" checked>Unwritten links</label></div>
+  <div class="gt"><h2>Graph</h2><select id="g-sc" class="btn" aria-label="Graph scope"></select><label class="chk"><input type="checkbox" id="g-th" checked>Threads</label><label class="chk"><input type="checkbox" id="g-rs" checked>Research</label><label class="chk"><input type="checkbox" id="g-orph" checked>Orphans</label><label class="chk"><input type="checkbox" id="g-un" checked>Unwritten links</label><button class="btn" id="g-cn" title="Claude looks for notes that belong together but are not linked">Find connections</button></div>
   <div class="gst" id="gst"></div>
   <div id="gtip" hidden></div>
   <div id="gcard" hidden></div>
@@ -362,6 +392,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:56px;padding:0 14p
   <div class="tabs"><button id="t-l" class="on">Links</button><button id="t-c">Claude</button></div>
   <div class="pn" id="p-l"></div>
   <div class="pn" id="p-c" hidden>
+    <select id="asc" aria-label="Ask in"></select>
     <textarea id="aq" placeholder="Ask about your notes, or paste text and turn it into linked notes."></textarea>
     <div class="ar"><button class="btn pr" id="a1">Ask</button><button class="btn" id="a2">Turn into notes</button><button class="btn" id="a3">Suggest links</button><button class="btn" id="a4" hidden>Stop</button></div>
     <div id="ao" class="md"></div>
@@ -383,6 +414,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:56px;padding:0 14p
 #toast.open{display:block}
 </style>
 <div id="dlg"><div class="dl" id="dlb"></div></div>
+<div id="ov"></div><div id="tour"></div><div id="fwc"></div><div id="fst"></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -422,8 +454,9 @@ function sorted(){return vn().sort((a,b)=>b.updated-a.updated)}
 const isT=n=>S.threads.has(n.id);
 const tVis=t=>vis(S.notes.get(t.project))&&vis(S.notes.get(t.id)||{body:'',kind:'note'});
 const tOf=hid=>[...S.threads.values()].filter(t=>t.project===hid&&tVis(t)).sort((a,b)=>b.updated-a.updated);
-function normT(id,d){return{id,project:String(d.project||''),type:TYPES.includes(d.type)?d.type:'Research',title:String(d.title||'Thread'),brief:String(d.brief||''),chat:String(d.chat||''),created:+d.created||Date.now(),updated:+d.updated||Date.now()}}
-function plainT(t){return{project:t.project,type:t.type,title:t.title,brief:t.brief,chat:t.chat,created:t.created,updated:t.updated}}
+const U4=u=>u&&typeof u==='object'?{in:+u.in||0,cw:+u.cw||0,cr:+u.cr||0,out:+u.out||0}:null;
+function normT(id,d){const o={id,project:String(d.project||''),type:TYPES.includes(d.type)?d.type:'Research',title:String(d.title||'Thread'),brief:String(d.brief||''),chat:String(d.chat||''),created:+d.created||Date.now(),updated:+d.updated||Date.now()};if(U4(d.usage)){o.usage=U4(d.usage);o.tasks=+d.tasks||0}if(U4(d.snap))o.snap=U4(d.snap);return o}
+function plainT(t){const o={project:t.project,type:t.type,title:t.title,brief:t.brief,chat:t.chat,created:t.created,updated:t.updated};if(t.usage){o.usage=t.usage;o.tasks=t.tasks||0}if(t.snap)o.snap=t.snap;return o}
 
 /* ---------- markdown ---------- */
 function inline(s){
@@ -630,7 +663,7 @@ function snippet(body,t){const k=key(t);const line=String(body).split('\n').find
 function mentionRe(t){return new RegExp('(?<![\\p{L}\\p{N}\\[|])'+reEsc(t.trim())+'(?![\\p{L}\\p{N}\\]|])','iu')}
 function renderRight(){
   const p=$('#p-l');
-  if(S.view==='graph'){p.innerHTML=`<h3>Graph</h3><p class="none" style="padding:0">Click a node to open it. Drag to move. Hover to see its neighbours. Hollow nodes are links to notes you haven't written yet.</p>`;return}
+  if(S.view==='graph'){const C=S.conn||[];p.innerHTML=`<h3>Graph</h3><p class="none" style="padding:0">Click a dot to focus it, click again to open it. Drag to move. Hollow dots are notes you haven't written yet.</p>`+(S.connBusy?'<h3>Connections</h3><p class="none" style="padding:0">Claude is reading your notes…</p>':S.connAt?`<h3>Connections <b>${C.length}</b></h3>`+(C.length?C.map((c,i)=>`<div class="cnx"><b>${esc(c.a)}</b> ↔ <b>${esc(c.b)}</b><br>${esc(c.reason)}<div class="row"><button class="btn pr" data-cx="${i}">Link them</button><button class="btn" data-cd="${i}">Dismiss</button></div></div>`).join(''):'<p class="none" style="padding:0">No hidden connections found. Your notes are well linked.</p>'):'');return}
   if(S.view==='canvas'){const c=S.canvases.get(S.cv);p.innerHTML=c?`<h3>Canvas <b>${c.nodes.length} cards · ${c.edges.length} arrows</b></h3><p class="none" style="padding:0">Note cards stay in sync with their notes. Click a note card's title to open it. Select a card or arrow and press Delete to remove it.</p>`:'';return}
   const n=cur();if(S.view!=='note'||!n){p.innerHTML='<p class="none" style="padding:0">Open a note to see what links to it.</p>';return}
   const k=key(n.title),back=[],un=[];
@@ -699,6 +732,7 @@ function drawGraph(){
   gg.innerHTML='';G.lk=0;
   G.glb=[];for(const[h,A]of G.anc){const t=document.createElementNS(NS,'text');t.setAttribute('class','glb');t.setAttribute('text-anchor','middle');t.textContent=A.title.length>30?A.title.slice(0,29)+'…':A.title;gg.appendChild(t);G.glb.push({h,el:t})}
   for(const l of G.links){l.el=document.createElementNS(NS,'line');gg.appendChild(l.el)}
+  const byT=new Map(G.nodes.filter(o=>o.real).map(o=>[key(o.full),o]));G.sug=(S.conn||[]).map(c=>({s:byT.get(key(c.a)),t:byT.get(key(c.b))})).filter(x=>x.s&&x.t);for(const l of G.sug){l.el=document.createElementNS(NS,'line');l.el.setAttribute('class','sug');gg.appendChild(l.el)}
   for(const o of [...G.nodes].sort((a,b)=>(a.type==='project')-(b.type==='project'))){
     const g=document.createElementNS(NS,'g');g.setAttribute('class','gn t-'+o.type+(o.real?'':' un')+(o.id===S.cur?' cur':''));g.dataset.id=o.id;
     const c=document.createElementNS(NS,'circle');c.setAttribute('r',o.r);
@@ -729,7 +763,7 @@ function labels(){
 function paint(){
   gg.setAttribute('transform',`translate(${G.tx},${G.ty}) scale(${G.k})`);
   if(G.lk!==G.k){G.lk=G.k;const fs=12/G.k,rf=Math.pow(G.k,-.5);for(const o of G.nodes){o.rs=o.r*rf;o.el.firstChild.setAttribute('r',o.rs);o.tx.setAttribute('font-size',fs);o.tx.setAttribute('dy',o.rs+fs*1.15)}for(const g of G.glb||[])g.el.style.fontSize=(20/G.k)+'px'}
-  for(const l of G.links){l.el.setAttribute('x1',l.s.x);l.el.setAttribute('y1',l.s.y);l.el.setAttribute('x2',l.t.x);l.el.setAttribute('y2',l.t.y)}
+  for(const l of [...G.links,...(G.sug||[])]){l.el.setAttribute('x1',l.s.x);l.el.setAttribute('y1',l.s.y);l.el.setAttribute('x2',l.t.x);l.el.setAttribute('y2',l.t.y)}
   for(const o of G.nodes)o.el.setAttribute('transform',`translate(${o.x},${o.y})`);
   for(const g of G.glb||[]){const M=G.nodes.filter(o=>o.hub===g.h);if(M.length<2){g.el.style.display='none';continue}g.el.style.display='';let x=0,y=1e9;for(const o of M){x+=o.x;y=Math.min(y,o.y-(o.rs||o.r))}g.el.setAttribute('x',x/M.length);g.el.setAttribute('y',y-16/G.k)}
   labels();
@@ -901,11 +935,12 @@ function qDraw(){
   qL=[...t,...b].slice(0,8).map(n=>({n,s:(()=>{const i=n.body.toLowerCase().indexOf(k);return i<0?n.body.slice(0,90):'…'+n.body.slice(Math.max(0,i-30),i+70)})()}));
   if(!t.some(n=>key(n.title)===k))qL.push({c:q.value.trim()});
   qL.push({s:q.value.trim()});
+  if(sample&&q.value.trim().split(/\s+/).length>=3)qL.unshift({x:q.value.trim()});
   qI=Math.min(qI,qL.length-1);
-  qr.innerHTML=qL.map((r,i)=>r.s?`<button data-i="${i}" class="${i===qI?'on':''}"><b>Search everywhere for “${esc(r.s)}”</b><span>Full-text results with highlights</span></button>`:r.c?`<button data-i="${i}" class="${i===qI?'on':''}"><b>Create “${esc(r.c)}”</b><span>New note</span></button>`:`<button data-i="${i}" class="${i===qI?'on':''}"><b>${esc(r.n.title)}</b><span>${esc(r.s.replace(/\n/g,' '))}</span></button>`).join('');
+  qr.innerHTML=qL.map((r,i)=>r.x?`<button data-i="${i}" class="${i===qI?'on':''}"><b>Ask Claude to do “${esc(r.x)}”</b><span>Create, open, find, pitch, share, map, quiz</span></button>`:r.s?`<button data-i="${i}" class="${i===qI?'on':''}"><b>Search everywhere for “${esc(r.s)}”</b><span>Full-text results with highlights</span></button>`:r.c?`<button data-i="${i}" class="${i===qI?'on':''}"><b>Create “${esc(r.c)}”</b><span>New note</span></button>`:`<button data-i="${i}" class="${i===qI?'on':''}"><b>${esc(r.n.title)}</b><span>${esc(r.s.replace(/\n/g,' '))}</span></button>`).join('');
   qr.classList.add('open');
 }
-function qPick(i){const r=qL[i];if(!r)return;q.value='';qr.classList.remove('open');q.blur();if(r.s){sq.value=r.s;go('search');return}if(r.c)openTitle(r.c);else go('n-'+r.n.id)}
+function qPick(i){const r=qL[i];if(!r)return;q.value='';qr.classList.remove('open');q.blur();if(r.x)return runCmd(r.x);if(r.s){sq.value=r.s;go('search');return}if(r.c)openTitle(r.c);else go('n-'+r.n.id)}
 q.addEventListener('input',()=>{qI=0;qDraw()});
 q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();qI=Math.min(qI+1,qL.length-1);qDraw()}else if(e.key==='ArrowUp'){e.preventDefault();qI=Math.max(qI-1,0);qDraw()}else if(e.key==='Enter'){e.preventDefault();qPick(qI)}else if(e.key==='Escape'){q.value='';qDraw();q.blur()}});
 q.addEventListener('blur',()=>setTimeout(()=>qr.classList.remove('open'),150));
@@ -929,7 +964,7 @@ new ResizeObserver(()=>{if(S.view==='graph'){G.W=gs.clientWidth;G.H=gs.clientHei
 /* ---------- projects, fields, hidden ---------- */
 const fd=$('#fd');
 function bar(){
-  const n=cur();if(!n)return;const p=n.kind==='project';tbar(n);
+  const n=cur();if(!n)return;$('#sty').hidden=!/^Q:\s.+\n+A:\s/m.test(n.body);const p=n.kind==='project';tbar(n);
   $('#pj').textContent=p?'Project':'Make project';$('#pj').classList.toggle('on',p);
   fd.hidden=!p;$('#pg').hidden=!p;
   if(p){const fl=[...new Set([...fields(),n.field||'Unsorted'])];fd.innerHTML=fl.map(f=>`<option${f===(n.field||'Unsorted')?' selected':''}>${esc(f)}</option>`).join('')+'<option value="__edit">Edit fields…</option>'}
@@ -945,7 +980,7 @@ async function pickField(n){
 function tbar(n){
   const t=S.threads.get(n.id);$('#nbar').hidden=!!t;$('#tbar').hidden=!t;$('#tbr').hidden=!t;
   if(t){$('#tty').innerHTML=TYPES.map(x=>`<option${x===t.type?' selected':''}>${x}</option>`).join('');const a=$('#tch');a.hidden=!/^https:\/\//.test(t.chat);if(!a.hidden)a.href=t.chat;const h=S.notes.get(t.project);$('#tup').textContent=h?'← '+h.title:'Project';$('#tup').hidden=!h||!vis(h);if(document.activeElement!==$('#tbr'))$('#tbr').value=t.brief}
-  renderTV(n);renderPR(n);renderPI(n);renderPL(n);
+  renderPA(n);renderTV(n);renderPR(n);renderPI(n);renderPL(n);
 }
 function tCard(t){return`<button class="tc" data-n="${esc(t.id)}"><div class="r"><b>${esc(t.title)}</b><span class="ty ${t.type}">${t.type}</span></div><p>${esc(t.brief||'No brief yet.')}</p><small>${ago(t.updated)}${t.chat?' · linked chat':''}</small></button>`}
 function renderTV(n){
@@ -1091,7 +1126,7 @@ $('#lk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(S.open.size&&hiddenAt&&Date.now()-hiddenAt>15*60000)lockAll()});
 $('#np').onclick=()=>{const n=createNote();n.kind='project';n.field='Unsorted';go('n-'+n.id)};
-function applySettings(snap){const L=new Map();for(const d of snap.docs||[]){const id=docId(d),v=d.data()||{};if(id.startsWith('lock-')&&v.v===2&&v.wp&&v.salt)L.set(id.slice(5),v);if(id==='fields'&&Array.isArray(v.list))S.fields=v.list.map(String)}S.locks=L;renderSide();if(S.view==='note')bar()}
+function applySettings(snap){const L=new Map();for(const d of snap.docs||[]){const id=docId(d),v=d.data()||{};if(id.startsWith('lock-')&&v.v===2&&v.wp&&v.salt)L.set(id.slice(5),v);if(id==='fields'&&Array.isArray(v.list))S.fields=v.list.map(String);if(id==='usage'&&v.p&&typeof v.p==='object'&&!S.usageDirty)S.usage=v.p}S.locks=L;renderSide();if(S.view==='note')bar()}
 
 /* ---------- search engine ---------- */
 const sq=$('#sq');
@@ -1212,6 +1247,217 @@ function codeTab(h){
   <button class="btn pr" id="scan">Run scan</button><div id="scs">${desktop?.fs?'Reads the code, counts languages, and has Claude review readability like a senior programmer.':'Scanning runs in the installed Mac app (it needs to read files or clone the repo).'}</div>`+
   (sc.length?sc.map(n=>`<button class="bl" data-n="${esc(n.id)}"><b>${esc(n.title)}</b><span>${esc((n.body.match(/Readability: [^\n]*/)||[''])[0])}</span></button>`).join(''):'');
 }
+
+/* ---------- tokens ---------- */
+S.usage={};
+const TK=s=>Math.ceil(String(s??'').length/3.6);
+const EFF=u=>u?(u.in||0)+2*(u.cw||0)+.1*(u.cr||0)+5*(u.out||0):0;
+const fmtT=v=>v>=1e6?(v/1e6).toFixed(v>=1e7?0:1)+'M':v>=1e3?(v/1e3).toFixed(v>=1e4?0:1)+'K':String(Math.round(v));
+function useAdd(pid,feat,inp,out){const k=pid||'vault',u=S.usage[k]=S.usage[k]||{in:0,out:0,calls:0,f:{}};u.in+=inp;u.out+=out;u.calls++;u.f=u.f||{};u.f[feat]=(u.f[feat]||0)+inp+5*out;S.usageDirty=1;
+  clearTimeout(useAdd.t);useAdd.t=setTimeout(async()=>{if(db)try{await db.doc('settings/usage').set({p:S.usage})}catch(e){}S.usageDirty=0},1500);const c=cur();if(c&&c.kind==='project'&&S.view==='note')renderPA(c)}
+async function aiJSON(pid,feat,prompt,tier='default'){if(!sample)throw new Error('Claude is not available in this view');const r=await sample.json(prompt,{modelTier:tier});useAdd(pid,feat,TK(prompt),TK(JSON.stringify(r)));return r}
+async function aiText(pid,feat,prompt){if(!sample)throw new Error('Claude is not available in this view');const r=await sample([{role:'user',content:prompt}],{modelTier:'default'});useAdd(pid,feat,TK(prompt),TK(r.text));return String(r.text||'')}
+const aiErr=e=>e?.code==='not_granted'?'Claude access was not granted for this app.':e?.code==='rate_limited'?'Claude is busy. Try again in a minute.':String(e?.message||e).slice(0,120);
+function addRelated(o,t){o.body=/\n## Related\n/.test(o.body)?o.body.replace(/(\n## Related\n(?:- .*\n?)*)/,m=>m.replace(/\n?$/,'\n')+'- [['+t+']]\n'):o.body.replace(/\s*$/,'')+'\n\n## Related\n- [['+t+']]\n';o.updated=Date.now();save('notes',o.id,0)}
+
+/* ---------- project actions bar ---------- */
+const SAMPLE='Moon Garden (sample)';
+function renderPA(n){
+  const el=$('#pa');if(n.kind!=='project'||!vis(n)){el.hidden=true;return}el.hidden=false;
+  const app=S.usage[n.id],T=tOf(n.id),chat=T.reduce((a,t)=>a+EFF(t.usage),0),tasks=T.reduce((a,t)=>a+(t.tasks||0),0);
+  el.innerHTML=`<button class="btn" data-pa="pitch" title="Claude writes a one-page brief note from this project">Pitch brief</button><button class="btn" data-pa="share" title="A report of this project to save as PDF">Share PDF</button><button class="btn" data-pa="map" title="Lay this project out on a canvas">Mind map</button><button class="btn" data-pa="cards" title="Claude makes study cards from this project">Flashcards</button><button class="btn" data-pa="cnx" title="Find notes in this project that belong together">Connections</button>${n.title===SAMPLE?'<button class="btn" data-pa="rmsample">Remove sample</button>':''}`+
+   `<div class="tk">Tokens · App AI <b>≈ ${fmtT(app?app.in+5*app.out:0)}</b>${app?.calls?' in '+app.calls+' run'+(app.calls>1?'s':''):''} · Chats <b>≈ ${fmtT(chat)}</b>${tasks?' over '+tasks+' task'+(tasks>1?'s':''):' (logged by Claude after each task)'}</div>`;
+}
+$('#pa').addEventListener('click',e=>{const b=e.target.closest('[data-pa]'),h=cur();if(!b||!h)return;const a=b.dataset.pa;
+  if(a==='pitch')pitch(h);else if(a==='share')shareDlg(h);else if(a==='map')mindMap(h);else if(a==='cards')makeCards(h);else if(a==='cnx'){go('graph-'+h.id);setTimeout(()=>findConnections(h),300)}else if(a==='rmsample')removeSample(h)});
+
+/* ---------- project material and the template ---------- */
+const TEMPLATE=`SECTIONS, in this order. Include a section ONLY if the material gives real content for it. Skip a section that does not apply to this kind of project, silently: no empty heading, no "not available", no filler.
+1. Title (as # heading) and a one-line summary under it
+2. The problem or opportunity
+3. The goal, and who it is for
+4. Background and context
+5. Research and key findings, with numbers, dates and where they come from
+6. The solution, or what is being made (product, design, method, story, approach)
+7. How it works
+8. Decisions made, and why
+9. Results so far: metrics, tests, feedback, traction
+10. Team and roles
+11. Budget, costs and funding
+12. Timeline and milestones
+13. Risks and open questions
+14. Current status and next steps, with dates
+15. Sources, as Markdown links`;
+const RULES=`RULES: Use only the material below. Never invent facts, numbers, names, quotes or links. Leave out anything tagged #private, open to-dos as a list, and internal chat talk. Name only people the material shows as team members. Keep numbers exact. Mark anything uncertain as "to be confirmed". Use ## for section headings. Write clean Markdown, no code blocks, no preamble, no closing remarks.`;
+function material(h,limit=48000){
+  const N=projNotes(h).filter(n=>!/(^|\s)#private\b/i.test(n.body)),T=tOf(h.id),L=logOf(h.id).filter(e=>e.status==='approved');
+  const parts=[`PROJECT: ${h.title}${h.field?' (field: '+h.field+')':''}\n\n### HUB NOTE\n${h.body.slice(0,8000)}`];let left=limit-parts[0].length;
+  for(const n of N.filter(n=>n!==h).sort((a,b)=>(b.kind==='research')-(a.kind==='research')||b.updated-a.updated)){if(left<600)break;const t=n.body.slice(0,Math.min(7000,left));left-=t.length+60;parts.push(`### ${n.kind==='research'?'RESEARCH':S.threads.has(n.id)?'THREAD LOG':'NOTE'} “${n.title}” (updated ${new Date(n.updated).toISOString().slice(0,10)})\n${t}`)}
+  if(T.length)parts.push('### THREAD BRIEFS\n'+T.map(t=>`- ${t.type} “${t.title}”: ${t.brief}`).join('\n'));
+  if(L.length)parts.push('### PROJECT LOG\n'+L.map(e=>`- ${e.cat}: ${e.label}${e.detail?' ('+e.detail+')':''}${e.ref?' '+e.ref:''}`).join('\n'));
+  return parts.join('\n\n')}
+
+/* ---------- pitch brief ---------- */
+async function pitch(h){
+  const title=h.title+' · Brief',old=byTitle(title);
+  if(old&&!await ask2('Rewrite the brief?','“'+title+'” exists. Claude will replace it with a fresh one from the current notes.','Rewrite'))return;
+  toast('Claude is writing the brief…');
+  try{const t=await aiText(h.id,'pitch',`Write a ONE-PAGE project brief (about 450 words) in the language the notes are mostly written in.\n${TEMPLATE}\n${RULES}\n\n${material(h)}`);
+    const body=`Project: [[${h.title}]]\n\n`+t.trim();let n=old;if(n){n.body=body;n.updated=Date.now();save('notes',n.id,0)}else n=createNote(title,body);go('n-'+n.id);toast('Brief ready')}
+  catch(e){toast('Brief failed: '+aiErr(e))}}
+
+/* ---------- share as PDF ---------- */
+const MARK=`<svg viewBox="-4 -6 112 112"><circle cx="52" cy="50" r="43" fill="none" stroke="#5a2630" stroke-width="3.2"/><polygon points="57.9,16 69.8,47 49,85.5" fill="#ff2b3a"/><polygon points="57.9,16 49,85.5 35.7,42.6" fill="#a10c20"/><polygon points="14.4,12.5 22.8,20.7 21.9,36" fill="#ff2b3a"/><polygon points="14.4,12.5 21.9,36 11.3,24.3" fill="#a10c20"/><polygon points="98.4,57.6 96.9,66.5 86.9,72.7" fill="#ff2b3a"/><polygon points="98.4,57.6 86.9,72.7 89.6,60.8" fill="#a10c20"/><polygon points="29.1,78.2 30.3,84.8 24.9,91.8" fill="#ff2b3a"/><polygon points="29.1,78.2 24.9,91.8 23.7,82.7" fill="#a10c20"/></svg>`;
+function overlay(title,html,btns=''){const o=$('#ov');o.innerHTML=`<div class="ob"><h4>${esc(title)}</h4>${btns}<button class="btn" id="ov-x">Close</button></div>${html}`;o.classList.add('open');$('#ov-x').onclick=closeOv;return o}
+function closeOv(){$('#ov').classList.remove('open');$('#ov').innerHTML='';document.getElementById('pgst')?.remove()}
+function shareDlg(h){
+  const sel=(id,opts)=>`<select id="${id}" style="width:100%;height:36px;margin:4px 0 12px;background:var(--p1);border:1px solid var(--ln);border-radius:6px;padding:0 8px;color:var(--ink)">${opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
+  $('#dlb').innerHTML=`<h4>Share “${esc(h.title)}” as PDF</h4><p>Claude writes a report from this project's notes, research and decisions. Sections that don't fit the project are skipped.</p>
+   <label style="font-size:13px;color:var(--mut)">Who is it for?</label>${sel('sh-a',['A jury','Teammates','A client','Investors','A teacher','Someone new to the project'])}
+   <label style="font-size:13px;color:var(--mut)">Language</label>${sel('sh-l',['English','Slovak','Ukrainian','Czech','German','Russian'])}
+   <label style="font-size:13px;color:var(--mut)">Look</label>${sel('sh-k',['Dark (Rubellite)','White (prints better)'])}
+   <div class="row"><button class="btn" id="d-no">Cancel</button><button class="btn pr" id="d-ok">Write report</button></div>`;
+  $('#dlg').classList.add('open');$('#d-no').onclick=()=>$('#dlg').classList.remove('open');
+  $('#d-ok').onclick=async()=>{const aud=$('#sh-a').value,lang=$('#sh-l').value,dark=$('#sh-k').value.startsWith('Dark');$('#dlg').classList.remove('open');toast('Claude is writing the report…');
+    try{const t=await aiText(h.id,'share',`Write a shareable report of this project for ${aud.toLowerCase()}, in ${lang}. Two pages at most (about 900 words). Plain, confident tone that suits ${aud.toLowerCase()}.\n${TEMPLATE}\n${RULES}\n\n${material(h)}`);showReport(h,t,dark,lang)}
+    catch(e){toast('Report failed: '+aiErr(e))}}}
+function showReport(h,t,dark,lang){
+  const date=new Intl.DateTimeFormat(lang==='English'?'en-GB':undefined,{day:'numeric',month:'long',year:'numeric'}).format(new Date());
+  const o=overlay('Report: '+h.title,`<article class="page ${dark?'dark':'white'}" id="rp"><div class="ph">${MARK}<span>RUBELLITE · ${esc(date.toUpperCase())}</span></div>${md(t.trim())}</article>`,`<button class="btn" id="ov-c">Copy text</button><button class="btn pr" id="ov-p">Save as PDF</button>`);
+  o.querySelectorAll('#rp a.wl').forEach(a=>a.replaceWith(document.createTextNode(a.textContent)));
+  const st=document.createElement('style');st.id='pgst';st.textContent=`@page{size:A4;margin:${dark?'0':'14mm'}}@media print{html,body{background:${dark?'#07080a':'#fff'}!important}.page.dark{padding:16mm 16mm!important;min-height:100vh}}`;document.head.appendChild(st);
+  $('#ov-p').onclick=()=>{try{window.print()}catch(e){toast('Printing is blocked here. Use Copy text, or open Rubellite in the Mac app.')}};
+  $('#ov-c').onclick=async()=>{try{await navigator.clipboard.writeText(t.trim());toast('Copied as Markdown')}catch(e){toast('Could not copy')}}}
+
+/* ---------- mind map ---------- */
+function mindMap(h){
+  const R=researchOf(h),T=tOf(h.id).map(t=>S.notes.get(t.id)).filter(Boolean),N=projNotes(h).filter(n=>n!==h&&n.kind!=='research'&&!S.threads.has(n.id)&&!/ · (Brief|Flashcards)$/.test(n.title));
+  const G2=[['Research',R],['Threads',T],['Notes',N]].filter(g=>g[1].length);
+  const nodes=[],edges=[],id=()=>uid('m'),W=260,H=110;
+  const hub={id:id(),type:'note',note:h.id,x:-W/2,y:-H/2,width:W,height:H};nodes.push(hub);
+  G2.forEach(([name,list],gi)=>{const a=-Math.PI/2+gi*2*Math.PI/Math.max(G2.length,1),gx=Math.cos(a)*420,gy=Math.sin(a)*300;
+    const g={id:id(),type:'text',text:name,x:gx-90,y:gy-30,width:180,height:60};nodes.push(g);edges.push({id:id(),fromNode:hub.id,toNode:g.id});
+    const k=Math.min(list.length,8),spread=Math.min(Math.PI*0.9,k*0.32);
+    list.slice(0,8).forEach((n,i)=>{const b=a+(k>1?-spread/2+spread*i/(k-1):0),r=k>4?320:270,x=gx+Math.cos(b)*r,y=gy+Math.sin(b)*r*0.8;const c={id:id(),type:'note',note:n.id,x:x-110,y:y-45,width:220,height:90};nodes.push(c);edges.push({id:id(),fromNode:g.id,toNode:c.id})});
+    if(list.length>8){const c={id:id(),type:'text',text:'+'+(list.length-8)+' more',x:gx+(gx>=0?120:-220),y:gy+70,width:100,height:44};nodes.push(c)}});
+  if(!G2.length){toast('Nothing to map yet: add notes that link to this project');return}
+  const t=Date.now(),c={id:uid('c'),name:h.hidden?'Mind map':h.title+' · Mind map',nodes,edges,created:t,updated:t,_local:1};S.canvases.set(c.id,c);save('canvases',c.id,0);go('c-'+c.id);setTimeout(()=>$('#c-f')?.click(),250);toast('Mind map ready')}
+
+/* ---------- hidden connections ---------- */
+async function findConnections(h){
+  if(!sample){toast('Claude is not available in this view');return}if(S.connBusy)return;
+  const pool=(h?projNotes(h):vn()).filter(n=>!S.threads.has(n.id)).sort((a,b)=>b.updated-a.updated).slice(0,140);
+  if(pool.length<3){toast('Not enough notes to compare yet');return}
+  S.connBusy=1;renderRight();
+  const linked=new Set();for(const n of pool)for(const t of linksOf(n.body)){linked.add(key(n.title)+'|'+key(t));linked.add(key(t)+'|'+key(n.title))}
+  let D;try{D=new Set(JSON.parse(localStorage.getItem('rbl.cxd')||'[]'))}catch(e){D=new Set()}
+  try{const r=await aiJSON(h?.id,'connections',`You find hidden connections in a personal notes vault. Below are notes as "title: summary". Find up to 8 pairs of notes that are clearly about the same thing, depend on each other, or should reference each other, and are not linked yet. Prefer surprising but solid links across different projects or topics. Skip weak or generic matches. Use titles exactly as written in the list.\nReturn JSON only: {"pairs":[{"a":"title","b":"title","reason":"why, max 14 words"}]}\n\nNOTES:\n${pool.map(n=>'- '+n.title+': '+gSum(n).slice(0,170)).join('\n')}`);
+    S.conn=(Array.isArray(r?.pairs)?r.pairs:[]).map(x=>({a:byTitle(String(x.a||''))?.title,b:byTitle(String(x.b||''))?.title,reason:String(x.reason||'').slice(0,140)})).filter(x=>x.a&&x.b&&key(x.a)!==key(x.b)&&!linked.has(key(x.a)+'|'+key(x.b))&&!D.has(key(x.a)+'|'+key(x.b))).slice(0,8);
+    S.connAt=Date.now();toast(S.conn.length?S.conn.length+' connection'+(S.conn.length>1?'s':'')+' found':'No hidden connections found')}
+  catch(e){toast('Connections failed: '+aiErr(e))}
+  S.connBusy=0;if(S.view==='graph'){buildGraph();drawGraph();loop()}renderRight()}
+$('#g-cn').onclick=()=>findConnections(G.scope?S.notes.get(G.scope):null);
+$('#p-l').addEventListener('click',e=>{const x=e.target.closest('[data-cx],[data-cd]');if(!x||!S.conn)return;const i=+(x.dataset.cx??x.dataset.cd),c=S.conn[i];if(!c)return;
+  if(x.dataset.cx!=null){const a=byTitle(c.a);if(a){addRelated(a,c.b);toast('Linked “'+c.a+'” to “'+c.b+'”')}}
+  else{try{const D=JSON.parse(localStorage.getItem('rbl.cxd')||'[]');D.push(key(c.a)+'|'+key(c.b));localStorage.setItem('rbl.cxd',JSON.stringify(D.slice(-300)))}catch(er){}}
+  S.conn.splice(i,1);if(S.view==='graph'){buildGraph();drawGraph();G.alpha=Math.max(G.alpha,.2);loop()}renderRight()});
+
+/* ---------- flashcards ---------- */
+const parseCards=b=>{const out=[],re=/^Q:\s*(.+)\n+A:\s*([\s\S]*?)(?=\n\s*\nQ:|\n*$)/gm;let m;while(m=re.exec(b))out.push({q:m[1].trim(),a:m[2].trim()});return out};
+async function makeCards(h){
+  const title=h.title+' · Flashcards',old=byTitle(title),have=old?parseCards(old.body):[];
+  toast('Claude is making flashcards…');
+  try{const r=await aiJSON(h.id,'flashcards',`Make study flashcards from this project's notes, in the language the notes use. Each card tests one fact, term, number, date, rule or reason that matters. Short question, answer of 1 to 2 sentences. 12 to 20 cards. Skip anything trivial or uncertain. Do not repeat these questions: ${have.map(c=>c.q).join(' | ').slice(0,3000)}\nReturn JSON only: {"cards":[{"q":"...","a":"..."}]}\n\n${material(h,36000)}`);
+    const C=(Array.isArray(r?.cards)?r.cards:[]).map(c=>({q:String(c.q||'').replace(/\n/g,' ').trim(),a:String(c.a||'').trim()})).filter(c=>c.q&&c.a&&!have.some(x=>key(x.q)===key(c.q)));
+    if(!C.length){toast('No new cards to add');return}
+    const add=C.map(c=>`Q: ${c.q}\nA: ${c.a}`).join('\n\n');let n=old;
+    if(n){n.body=n.body.replace(/\s*$/,'')+'\n\n'+add;n.updated=Date.now();save('notes',n.id,0)}else n=createNote(title,`Project: [[${h.title}]]\n\n${add}`);
+    go('n-'+n.id);toast(C.length+' cards added. Press Study to learn them')}
+  catch(e){toast('Flashcards failed: '+aiErr(e))}}
+function cardState(){try{return JSON.parse(localStorage.getItem('rbl.cards')||'{}')}catch(e){return{}}}
+function study(n){
+  const C=parseCards(n.body);if(!C.length)return;const st=cardState(),now=Date.now(),hk=c=>'c'+hashS(c.q);
+  let Q=C.filter(c=>!(st[hk(c)]?.due>now));if(!Q.length)Q=[...C];Q.sort(()=>Math.random()-.5);let i=0,done=0;
+  const draw=(show)=>{const c=Q[i];overlay('Study: '+n.title.replace(/ · Flashcards$/,''),c?`<div class="card"><small>Card ${done+1} of ${Q.length}</small><div class="cq">${esc(c.q)}</div>${show?`<div class="ca">${md(c.a)}</div><div class="cr"><button class="btn" data-k="1">Again</button><button class="btn" data-k="2">Good</button><button class="btn pr" data-k="3">Easy</button></div>`:'<div class="cr"><button class="btn pr" data-k="0">Show answer</button></div>'}</div>`:`<div class="card"><div class="cq">All done for now</div><p style="color:var(--mut)">${done} card${done===1?'':'s'} reviewed. Cards you knew come back later; the rest come back next time.</p><div class="cr"><button class="btn pr" id="cd-x">Close</button></div></div>`);
+    $('#ov').querySelector('.card').onclick=e=>{const b=e.target.closest('[data-k]');if(e.target.id==='cd-x')return closeOv();if(!b)return;const k=+b.dataset.k;if(!k)return draw(true);
+      const id=hk(c),s0=st[id]||{box:0};const box=k===1?0:Math.min(6,(s0.box||0)+(k===3?2:1));st[id]={box,due:k===1?0:now+Math.pow(2,box-1)*864e5};try{localStorage.setItem('rbl.cards',JSON.stringify(st))}catch(er){}
+      if(k===1)Q.push(c);i++;done++;draw(false)}};
+  draw(false)}
+$('#sty').onclick=()=>{const n=cur();if(n)study(n)};
+
+/* ---------- focus mode ---------- */
+function focusOn(on){document.body.classList.toggle('focus',on);if(!on)return;const n=cur();if(!n)return;
+  const t=S.threads.get(n.id),h=n.kind==='project'?n:t?S.notes.get(t.project):hubFor(n);
+  $('#fst').innerHTML=h&&h!==n?`<h5>${esc(h.title)}</h5>`+(t?`<p>${esc(t.brief).slice(0,700)}</p>`:'')+`<div class="md">${md(h.body.split('\n').slice(0,14).join('\n'))}</div>`:'';fwc()}
+const fwc=()=>{const n=cur();$('#fwc').textContent=(n?wc(n.body).toLocaleString():0)+' words · Esc to leave focus'};
+$('#fo').onclick=()=>focusOn(!document.body.classList.contains('focus'));
+ed.addEventListener('input',()=>{if(document.body.classList.contains('focus'))fwc()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#tour').classList.contains('open'))return tourEnd();if($('#ov').classList.contains('open'))return closeOv();if(document.body.classList.contains('focus'))focusOn(false)});
+
+/* ---------- command bar ---------- */
+async function runCmd(text){
+  const ps=sorted().filter(n=>n.kind==='project'),P=t=>ps.find(n=>key(n.title)===key(t||''))||null;
+  toast('Claude is on it…');
+  let r;try{r=await aiJSON(null,'command',`Turn a command for the notes app Rubellite into ONE action.\nProjects: ${ps.map(n=>n.title).join(' | ')||'none'}\nOpen note: ${cur()?.title||'none'}\nActions (JSON):\n{"do":"create","title":"...","project":"exact project title or empty","kind":"note"|"research","body":"short Markdown start, optional"}\n{"do":"open","title":"..."}\n{"do":"search","query":"..."}\n{"do":"graph","project":"... or empty"}\n{"do":"pitch"|"share"|"mindmap"|"flashcards"|"connections","project":"..."}\n{"do":"focus"} {"do":"tour"}\n{"do":"ask","question":"...","project":"... or empty"}\n{"do":"none","reply":"short reason"}\nUse exact project titles from the list. A project can be named loosely ("groundwork"). Return JSON only.\n\nCOMMAND: ${text}`,'quick')}catch(e){toast('Command failed: '+aiErr(e));return}
+  const h=P(r?.project)||(cur()?.kind==='project'?cur():null);
+  switch(r?.do){
+    case'create':{const t=String(r.title||'').trim().slice(0,200);if(!t)break;const pre=P(r.project);let b=String(r.body||'');if(pre&&!linksOf(b).some(x=>key(x)===key(pre.title)))b=`Project: [[${pre.title}]]\n\n`+(r.kind==='research'?'## Findings\n'+b+'\n\n## Sources\n- ':b);
+      const n=createNote(pre&&r.kind==='research'&&!t.startsWith(pre.title)?pre.title+' · '+t:t,b);if(pre&&r.kind==='research'){n.kind='research';save('notes',n.id,0)}go('n-'+n.id);return toast('Created “'+n.title+'”')}
+    case'open':{const n=byTitle(String(r.title||''))||sorted().find(n=>key(n.title).includes(key(r.title||'')));if(n)return go('n-'+n.id);break}
+    case'search':sq.value=String(r.query||text);return go('search');
+    case'graph':return go(h&&P(r.project)?'graph-'+h.id:'graph');
+    case'pitch':if(h)return pitch(h);break;
+    case'share':if(h)return shareDlg(h);break;
+    case'mindmap':if(h)return mindMap(h);break;
+    case'flashcards':if(h)return makeCards(h);break;
+    case'connections':go(h&&P(r.project)?'graph-'+h.id:'graph');return setTimeout(()=>findConnections(P(r.project)),300);
+    case'focus':return focusOn(true);
+    case'tour':return tourStart();
+    case'ask':{tab('c');ascFill();if(P(r.project))$('#asc').value=P(r.project).id;aq.value=String(r.question||text);return runAsk(aq.value)}
+    case'none':return toast(String(r.reply||'Claude could not turn that into an action').slice(0,140));
+  }
+  toast('Could not find what that refers to')}
+
+/* ---------- tour ---------- */
+const TOUR=[
+  {t:'Welcome to Rubellite',b:'Your notes, projects and research, linked together and readable by Claude from any chat. This tour takes a minute.'},
+  {s:'#q',t:'Search or command',b:'Find any note or create one. Or type a sentence like “new research note in Groundwork about rent caps” and Claude does it. ⌘K jumps here.'},
+  {s:'#side',t:'Projects and notes',b:'Projects sit under their fields and open like folders: research, threads and notes. Notes outside projects are listed below.'},
+  {s:'#vg',t:'Graph',b:'See how everything connects, grouped by project. Click a dot to focus it. Find connections lets Claude spot links you missed.'},
+  {s:'#vs',t:'Search',b:'Full-text search with exact phrases, exclusions and whole words, across the vault or in one project.'},
+  {s:'#t-c',t:'Ask Claude',b:'Ask about your notes and get answers that cite the notes they come from, for the whole vault or one project.'},
+  {s:'#nbar',t:'Projects',b:'Make any note a project. Its page has threads, research with sources, checks, a pitch brief, Share as PDF, a mind map, flashcards and token use. Encrypt locks it with its own password.'},
+  {s:'#fo',t:'Focus mode',b:'Write without distractions, with the project’s key facts beside you. Esc to leave.'},
+  {t:'You’re set',b:'Try everything on a small sample project that you can remove later, or start with your own notes.',last:1}];
+let TI=0;
+function tourStart(){TI=0;$('#tour').classList.add('open');tourDraw()}
+function tourEnd(){$('#tour').classList.remove('open');try{localStorage.setItem('rbl.tour','1')}catch(e){}}
+function tourDraw(){
+  const st=TOUR[TI],el=st.s&&document.querySelector(st.s),r=el&&el.offsetParent!==null?el.getBoundingClientRect():null,ok=r&&r.width>0&&r.height>0;
+  $('#tour').innerHTML=`<div class="hole" style="${ok?`left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px`:'left:50%;top:40%;width:0;height:0;border:0'}"></div><div class="tc" role="dialog" aria-label="Tour"><h4>${esc(st.t)}</h4><p>${esc(st.b)}</p><div class="tr"><span>${TI+1} of ${TOUR.length}</span>${st.last?(S.notes.size&&byTitle(SAMPLE)?'':'<button class="btn" id="tu-s">Add sample project</button>')+'<button class="btn pr" id="tu-n">Done</button>':`${TI?'<button class="btn" id="tu-b">Back</button>':'<button class="btn" id="tu-x">Skip</button>'}<button class="btn pr" id="tu-n">Next</button>`}</div></div>`;
+  const c=$('#tour .tc'),cw=c.offsetWidth,chh=c.offsetHeight,W=innerWidth,H=innerHeight;let x,y;
+  if(ok){x=Math.min(Math.max(16,r.left),W-cw-16);y=r.bottom+14+chh<H?r.bottom+14:r.top-chh-14;if(y<16){y=Math.min(H-chh-16,Math.max(16,r.top));x=r.right+14+cw<W?r.right+14:Math.max(16,r.left-cw-14)}}else{x=(W-cw)/2;y=(H-chh)/2}
+  c.style.left=x+'px';c.style.top=y+'px';
+  $('#tu-n').onclick=()=>{if(st.last)return tourEnd();TI++;tourDraw()};$('#tu-b')&&($('#tu-b').onclick=()=>{TI--;tourDraw()});$('#tu-x')&&($('#tu-x').onclick=tourEnd);$('#tu-s')&&($('#tu-s').onclick=()=>{tourEnd();addSample()});c.querySelector('.btn.pr').focus()}
+$('#hp').onclick=tourStart;addEventListener('resize',()=>{if($('#tour').classList.contains('open'))tourDraw()});
+(function tourWait(){if(S.loaded&&S.got.notes){let seen=1;try{seen=localStorage.getItem('rbl.tour')}catch(e){}if(!seen)setTimeout(tourStart,700);return}setTimeout(tourWait,500)})();
+
+/* ---------- sample project ---------- */
+function addSample(){
+  if(byTitle(SAMPLE)){go('n-'+byTitle(SAMPLE).id);return}
+  const P=`Project: [[${SAMPLE}]]\n\n`,d=864e5,now=Date.now();
+  const hub=createNote(SAMPLE,`**Status:** research done, prototype next.\n\n**Goal:** a map of shared garden plots in one neighbourhood, so people can find a free bed, swap seedlings and plan watering together.\n\n## Decisions\n- Web app first, hosted on Netlify\n- Free for gardeners, a small fee for the city\n\n## To do\n- [ ] Interview 5 gardeners\n- [ ] Sketch the map screen\n\nSee [[Plot map sketch]] and [[${SAMPLE} · Who gardens here?]].`);hub.kind='project';hub.field='Community';save('notes',hub.id,0);
+  const res=createNote(SAMPLE+' · Who gardens here?',P+`## Findings\n- Most plot holders are 35 to 70, and many work full time, so watering is the hardest part.\n- Waiting lists are long, while some plots stay unused for a season.\n\n\`\`\`chart\ntype: bar\ntitle: Plots by state\nIn use: 42\nUnused: 9\nWaiting list: 27\n\`\`\`\n\n## Sources\n- [Community gardening (Wikipedia)](https://en.wikipedia.org/wiki/Community_gardening)`);res.kind='research';save('notes',res.id,0);
+  createNote('Plot map sketch',P+'The map shows each plot as a tile: green when in use, grey when free.\n\n```mermaid\ngraph LR; Map --> Plot --> Owner; Plot --> Watering\n```\n\nLinks to [[Watering rota]].');
+  createNote('Launch idea',P+'Launch at the spring seed swap. The site will be hosted on Vercel.\n\n#idea');
+  const th=createNote(SAMPLE+' · Research',P+'- '+new Date().toISOString().slice(0,10)+': looked at how plot waiting lists work.');
+  S.threads.set(th.id,{id:th.id,project:hub.id,type:'Research',title:th.title,brief:'State: research on who gardens and why plots go unused. Decisions: web app first. Key facts: 42 plots in use, 9 unused, 27 waiting. Open: interviews.',chat:'',created:now-2*d,updated:now-2*d,_local:1});save('threads',th.id,0);
+  for(const[cat,label,detail,ref]of[['stack','Netlify','hosting',''],['source','Community gardening (Wikipedia)','background','https://en.wikipedia.org/wiki/Community_gardening']]){const e={id:uid('l'),project:hub.id,cat,label,detail,ref,lang:'',status:'approved',by:'sample',created:now,_local:1};S.log.set(e.id,e);save('log',e.id,0)}
+  go('n-'+hub.id);toast('Sample project added. Remove it from its page when you are done')}
+async function removeSample(h){
+  if(!await ask2('Remove the sample project?','This deletes “'+SAMPLE+'” and every note, thread and log entry that belongs to it.','Remove'))return;
+  const N=projNotes(h);for(const t of tOf(h.id))await remove('threads',t.id);for(const e of logOf(h.id))await remove('log',e.id);for(const n of N)if(n!==h)await remove('notes',n.id);
+  const ps=byTitle('Plot map sketch');if(ps&&linksOf(ps.body).some(x=>key(x)===key(SAMPLE)))await remove('notes',ps.id);await remove('notes',h.id);S.cur=null;location.hash='';route();toast('Sample removed')}
 
 /* ---------- research inside the project ---------- */
 function researchOf(h){return vn().filter(n=>n.kind==='research'&&hubFor(n)===h).sort((a,b)=>b.updated-a.updated)}
@@ -1581,11 +1827,24 @@ function sys(extra){const n=S.view==='note'?cur():null;return`You are Claude, wo
 async function runAsk(prompt,extra){
   if(!sample){toast('Claude is not available in this view');return}
   actl?.abort();actl=new AbortController();ao.textContent='Thinking…';$('#a4').hidden=false;
-  try{const r=await sample([{role:'user',content:sys(extra)+'\n\nRequest:\n'+prompt}],{tools,signal:actl.signal,modelTier:'default',onText:({text})=>{ao.innerHTML=md(text)}});ao.innerHTML=md(r.text);hydrate(ao)}
+  const h=S.notes.get($('#asc').value),pool=h&&vis(h)?new Set(projNotes(h).map(n=>n.id)):null,inP=n=>!pool||pool.has(n.id),read=new Set();let io=0;
+  const tw=tools.map(t=>({...t,execute:async a=>{
+    if(pool&&t.name==='list_notes'){const r=sorted().filter(inP).slice(0,400).map(n=>n.title);io+=TK(JSON.stringify(r));return r}
+    if(pool&&t.name==='search_notes'){const k=key(a.query||'');const r=sorted().filter(inP).filter(n=>key(n.title).includes(k)||n.body.toLowerCase().includes(k)).slice(0,12).map(n=>{const i=n.body.toLowerCase().indexOf(k);return{title:n.title,snippet:n.body.slice(Math.max(0,i-60),i+140)}});io+=TK(JSON.stringify(r));return r}
+    if(pool&&t.name==='read_note'){const n=byTitle(a.title);if(!n||!inP(n))throw new Error('That note is outside this project')}
+    const r=await t.execute(a);if(t.name==='read_note'&&r?.title)read.add(r.title);io+=TK(JSON.stringify(r));return r}}));
+  const scope=h?`\nAnswer only about the project [[${h.title}]] and its notes.`:'';
+  const cite='\nCite the notes you used inline as [[Title]]. If the notes do not answer the question, say so plainly.';
+  const full=sys((extra||'')+scope+cite)+'\n\nRequest:\n'+prompt;
+  try{const r=await sample([{role:'user',content:full}],{tools:tw,signal:actl.signal,modelTier:'default',onText:({text})=>{ao.innerHTML=md(text)}});ao.innerHTML=md(r.text);hydrate(ao);
+    useAdd(h?.id,'ask',TK(full)+io,TK(r.text));
+    if(read.size)ao.insertAdjacentHTML('beforeend','<div class="srcs">Sources '+[...read].map(t=>`<a href="#" class="wl" data-t="${esc(t)}">${esc(t)}</a>`).join('')+'</div>')}
   catch(e){if(e?.name==='AbortError')ao.textContent='Stopped.';else if(e?.code==='not_granted'){ao.textContent='Claude access was not granted for this app.'}else if(e?.code==='rate_limited')ao.textContent='Claude is busy. Try again in a minute.';else ao.textContent='Something went wrong: '+(e?.message||e)}
   $('#a4').hidden=true;
 }
 $('#a1').onclick=()=>{const t=aq.value.trim();if(!t)return aq.focus();runAsk(t)};
+function ascFill(){const sel=$('#asc'),c=cur(),ch=c&&(c.kind==='project'?c:S.threads.get(c.id)?S.notes.get(S.threads.get(c.id).project):hubFor(c)),v=sel.value;sel.innerHTML='<option value="">Ask in: whole vault</option>'+sorted().filter(n=>n.kind==='project').map(n=>`<option value="${esc(n.id)}">Ask in: ${esc(n.title)}</option>`).join('');sel.value=S.notes.has(v)&&vis(S.notes.get(v))?v:(ch&&vis(ch)?ch.id:'')}
+$('#t-c').addEventListener('click',ascFill);
 $('#a2').onclick=()=>{const t=aq.value.trim();if(!t){toast('Paste the text to turn into notes first');return aq.focus()}
   runAsk(t,'Task: turn the text in the request into atomic, well-titled notes. First call list_notes to reuse existing titles. Create one note per distinct idea, decision or entity with create_note, link them to each other and to existing notes with [[wikilinks]], and append to existing notes instead of duplicating them. Finish with a short list of what you created or changed.')};
 $('#a3').onclick=async()=>{
@@ -1597,8 +1856,7 @@ $('#a3').onclick=async()=>{
     const L=(r?.links||[]).filter(x=>byTitle(x?.title)&&!have.has(key(x.title)));
     ao.innerHTML=L.length?'<h3 style="font:700 13px var(--f);color:var(--mut);margin:0 0 8px">Suggested links</h3>'+L.map((x,i)=>`<div class="sg"><div>${esc(byTitle(x.title).title)}<button class="btn" data-sg="${i}">Add</button></div>${esc(x.reason||'')}</div>`).join(''):'No new links to suggest.';
     ao.onclick=e=>{const b=e.target.closest('[data-sg]');if(!b)return;const t=byTitle(L[+b.dataset.sg].title).title,o=cur();if(!o)return;
-      o.body=/\n## Related\n/.test(o.body)?o.body.replace(/(\n## Related\n(?:- .*\n?)*)/,m=>m.replace(/\n?$/,'\n')+'- [['+t+']]\n'):o.body.replace(/\s*$/,'')+'\n\n## Related\n- [['+t+']]\n';
-      o.updated=Date.now();save('notes',o.id,0);syncEditor();grow();renderRight();b.disabled=true;b.textContent='Added'};
+      addRelated(o,t);syncEditor();grow();renderRight();b.disabled=true;b.textContent='Added'};
   }catch(e){ao.textContent=e?.code==='not_granted'?'Claude access was not granted for this app.':'Could not get suggestions: '+(e?.message||e)}
 };
 $('#a4').onclick=()=>actl?.abort();
