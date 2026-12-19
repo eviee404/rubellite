@@ -48,10 +48,17 @@ Something not working? See [Troubleshooting](#troubleshooting).
 
 | | |
 |---|---|
-| **Notes** | Markdown editor, `[[wikilinks]]` with autocomplete, backlinks, unlinked mentions, `#tags`. Renaming a note updates every link to it |
+| **Projects home** | Every project as a card: status, threads, research and what needs you, with filters by field. Rubellite opens here |
+| **Notes** | Notes open formatted; tap the text to edit it, with a formatting bar (bold, headings, lists, to-dos, links). `[[wikilinks]]` with autocomplete, backlinks, `#tags`, tickable to-dos |
 | **Projects** | Any note becomes a project, sorted into fields (Research, Websites, Writing, Astrology and more; editable) |
 | **Threads** | Each chat linked to a project becomes a thread (Research, Coding, Design, Writing) with a living brief the other chats read to stay consistent |
 | **Research** | Each project has a Research section with findings and a Sources list of every link used |
+| **Ask your vault** | Ask Claude about the whole vault or one project; answers cite the notes they come from |
+| **Hidden connections** | Claude finds notes that belong together but aren't linked, shown as dashed lines in the graph |
+| **Project tools** | Pitch brief, Share as PDF (pick the audience, language and dark or white look), mind map on a canvas, flashcards with spaced review |
+| **Command bar** | Type a sentence in the search box ("new research note in Groundwork about rent caps") and Claude does it |
+| **Focus mode** | Full-screen writing with a word count and the project's key facts beside you |
+| **Token tracking** | Per project: what Rubellite's own AI used, and what linked chats used, measured by Claude after each task |
 | **Checks** | Flags broken links, stale to-dos and log mismatches; a Claude deep check finds contradictions between notes |
 | **Project log** | Stack, languages, files, sources and origins. Claude suggests entries; you approve them |
 | **Code scan** | Point a project at a GitHub repo or Mac folder: lines per language, plus a readability review by Claude |
@@ -61,6 +68,8 @@ Something not working? See [Troubleshooting](#troubleshooting).
 | **Search** | Accent-insensitive, `"exact phrases"`, `-exclusions`, whole words, match case, per project |
 | **Rich notes** | Images (paste or drop), charts from plain text, Mermaid diagrams |
 | **Mac app** | Two-way mirror to `iCloud Drive/Rubellite` as plain Markdown that Obsidian can open |
+| **Phone layout** | Bottom tab bar (Projects, Notes, Search, Graph, Ask), one ⋯ menu for note actions, text first with folding sections |
+| **Tour and sample** | A guided tour on first open, and a sample project to try everything on |
 | **Other AIs** | An `AGENTS.md` rulebook plus an MCP server for ChatGPT, Gemini, Cursor, Codex and more |
 
 <p align="center"><img src="docs/assets/screenshot.png" alt="A project in Rubellite with its threads, project log and backlinks" width="860"></p>
@@ -72,6 +81,7 @@ Something not working? See [Troubleshooting](#troubleshooting).
 Short how-tos, a few minutes each:
 
 - [Your first project](docs/guides/first-project.md)
+- [Project tools: pitch, share, mind map, flashcards, connections](docs/guides/project-tools.md)
 - [Linking chats to projects (threads)](docs/guides/threads.md)
 - [Encrypted projects](docs/guides/encryption.md)
 - [The Mac app and iCloud mirror](docs/guides/mac-app.md)

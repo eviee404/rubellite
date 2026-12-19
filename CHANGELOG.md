@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0 (December 2026)
+
+- **Projects home:** every project as a card, with filters, sorting and what needs you. Rubellite opens here.
+- **Ask your vault** with a project scope and cited sources; **hidden connections** in the graph.
+- **Project tools:** pitch brief, Share as PDF (built-in template, audience, language, dark or white), mind map, flashcards with spaced review.
+- **Command bar** in the search box, **focus mode**, **token tracking** per project.
+- **Notes open formatted:** tap to edit, a formatting bar, tickable to-dos, wrapping titles.
+- **Phone layout:** bottom tab bar, one actions menu, text first with folding sections.
+- **Guided tour** and a **sample project**.
+- Fixed: tag pills drawn as a column of letters.
+
 ## 1.3.0 (December 2026)
 
 - **Readable graph:** each project gets its own area with its name over it; colours by type (project, note, thread, research) with a key; projects drawn biggest, other dots sized by their links.

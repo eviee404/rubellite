@@ -51,6 +51,9 @@ A project is "big" when it spans several sessions, piles up decisions, files or 
 ## Project log
 While working in a linked chat, suggest entries (status `suggested`), skipping duplicates: `stack` (frameworks, hosting, tools), `language`, `file` (important paths, with `lang`), `source` (search engines, tools and key sites used for research, with the https link), `origin` (what was created where). Mention that suggestions are waiting for approval.
 
+## Token log (optional)
+If the chat can measure its own usage, then after each finished task in a chat linked to a thread: take the chat's totals (input, cache write, cache read, output), subtract the thread's `snap` (0 if missing; if the totals are smaller, the chat was summarized, so the totals are the delta), add the delta to the thread's `usage` (`in`, `cw`, `cr`, `out`), add 1 to `tasks`, and set `snap` to the totals. Rubellite shows the sum per project. Never write `settings/usage`: the app keeps it.
+
 ## Encrypted projects
 - A doc shaped `{ enc: {iv, ct}, lock, ... }` belongs to an encrypted project. Its content is ciphertext: you cannot read it, and you must never write, change or delete it.
 - Never write plaintext notes, threads or log entries for an encrypted project, and never guess at its contents.
